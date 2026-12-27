@@ -1,5 +1,3 @@
-import { Injectable } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import { waitUntil } from '@vercel/functions';
 import type { Request } from 'express';
 
@@ -22,12 +20,4 @@ export function background(work: Promise<unknown>): void {
 export function clientAddress(request: Request): string {
   const header = process.env.VERCEL ? request.headers['x-vercel-forwarded-for'] : undefined;
   return (typeof header === 'string' && header.split(',')[0].trim()) || request.ip || 'inconnu';
-}
-
-// Limite par visiteur, et non par serveur intermédiaire.
-@Injectable()
-export class VisitorThrottler extends ThrottlerGuard {
-  protected override async getTracker(request: Request): Promise<string> {
-    return clientAddress(request);
-  }
 }

@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { IsBoolean } from 'class-validator';
+import { Limit } from '../limit.js';
 import { AuthService, isOwner, normalizeEmail, type User } from '../auth/auth.service.js';
 import { MailService } from '../auth/mail.service.js';
 import { readProfile } from '../auth/profile.controller.js';
@@ -69,7 +69,7 @@ export class UsersController {
   @Post('invite')
   @HttpCode(204)
   @UseGuards(OwnerGuard)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Limit(5)
   async invite(@Body() body: InviteDto) {
     const email = normalizeEmail(body.email);
     if (!this.mail.configured) throw new BadRequestException('L’envoi d’emails n’est pas configuré (SMTP_USER et SMTP_PASS).');

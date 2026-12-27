@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
 import type { CookieOptions, Request, Response } from 'express';
+import { Limit } from '../limit.js';
 import { AuthService, type Login, SESSION_DAYS } from './auth.service.js';
 import { MAIL_LANGS, type MailLang } from './mail-texts.js';
 import { COOKIE, DEVICE_COOKIE, readCookie, sessionToken, UserGuard, type UserRequest } from './session.js';
@@ -84,7 +84,7 @@ const cookie = (): CookieOptions => ({
   path: '/',
 });
 
-const STRICT = { default: { limit: 6, ttl: 60_000 } };
+const STRICT = 6;
 
 @Controller('auth')
 export class AuthController {
@@ -108,7 +108,7 @@ export class AuthController {
 
   @Post('code')
   @HttpCode(204)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async code(@Body() body: AskCodeDto) {
     if (body.password) this.auth.refuseWeak(body.password, body.email);
     await this.auth.requestCode(body.email, body.purpose, body.lang);
@@ -117,21 +117,21 @@ export class AuthController {
   // Inscription terminée ou mot de passe remplacé, puis connexion.
   @Post('password')
   @HttpCode(200)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async setPassword(@Body() body: SetPasswordDto, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
     return this.open(response, await this.auth.setPassword(body, readCookie(request, DEVICE_COOKIE)));
   }
 
   @Post('login')
   @HttpCode(200)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async login(@Body() body: LoginDto, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
     return this.open(response, await this.auth.loginWithPassword(body.email, body.password, readCookie(request, DEVICE_COOKIE)));
   }
 
   @Post('google')
   @HttpCode(200)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async google(@Body() body: GoogleDto, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
     return this.open(response, await this.auth.loginWithGoogle(body.credential, body.lang, readCookie(request, DEVICE_COOKIE)));
   }
@@ -139,7 +139,7 @@ export class AuthController {
   @Put('password')
   @HttpCode(204)
   @UseGuards(UserGuard)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async changePassword(@Body() body: ChangePasswordDto, @Req() request: UserRequest) {
     await this.auth.changePassword(request.user, body.current, body.password, sessionToken(request));
   }
@@ -169,7 +169,7 @@ export class AuthController {
   @Post('email')
   @HttpCode(204)
   @UseGuards(UserGuard)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async newEmail(@Body() body: EmailDto, @Req() { user }: UserRequest) {
     await this.auth.requestCode(body.email, 'change', user.lang);
   }
@@ -177,7 +177,7 @@ export class AuthController {
   @Post('email/verify')
   @HttpCode(204)
   @UseGuards(UserGuard)
-  @Throttle(STRICT)
+  @Limit(STRICT)
   async changeEmail(@Body() body: CodeDto, @Req() request: UserRequest) {
     await this.auth.changeEmail(request.user, body.email, body.code);
   }

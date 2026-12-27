@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Logger, Post, ServiceUnavailableException } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { Limit } from '../limit.js';
 import { MailService } from '../auth/mail.service.js';
 
 export class ContactDto {
@@ -33,7 +33,7 @@ export class ContactController {
 
   @Post()
   @HttpCode(204)
-  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @Limit(3)
   async send(@Body() body: ContactDto) {
     if (body.website) return;
     const to = process.env.CONTACT_EMAIL || process.env.ADMIN_EMAILS?.split(',')[0].trim();

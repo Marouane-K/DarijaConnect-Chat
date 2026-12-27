@@ -1,8 +1,8 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Logger, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { Type } from 'class-transformer';
 import { IsBase64, IsBoolean, IsIn, IsObject, IsOptional, IsString, IsUrl, IsUUID, Length, Matches, MaxLength, ValidateNested } from 'class-validator';
 import { timingSafeEqual } from 'node:crypto';
+import { Limit } from '../limit.js';
 import { fingerprint } from '../auth/crypto.js';
 import { isOnline, type Mail, MailService, renderHtml } from '../auth/mail.service.js';
 import { MAIL_LANGS, type MailLang } from '../auth/mail-texts.js';
@@ -158,7 +158,7 @@ export class NewsletterController {
   @Post('admin/newsletter')
   @HttpCode(200)
   @UseGuards(AdminGuard)
-  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @Limit(3)
   async send(@Body() body: SendDto, @Req() request: UserRequest) {
     if (!this.mail.configured) throw new BadRequestException('L’envoi d’emails n’est pas configuré (SMTP_USER et SMTP_PASS).');
     if (this.sending) throw new BadRequestException('Un envoi est déjà en cours.');
