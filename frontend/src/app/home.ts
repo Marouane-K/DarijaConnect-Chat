@@ -86,6 +86,16 @@ const EVERY_MS = 6_500;
                 </div>
               }
             </div>
+            @if (!guide.hidden()) {
+              <div class="beside">
+                @if (canTalk) {
+                  <button type="button" class="btn gold" (click)="talk()"><app-icon name="mic" /> {{ t('talkToBellarj') }}</button>
+                }
+                <button type="button" class="btn sound" (click)="guide.sound() && !guide.awake() ? guide.greet(true) : guide.toggleSound()">
+                  <app-icon [name]="guide.sound() ? 'sound' : 'mute'" /> {{ t(!guide.sound() ? 'soundOn' : guide.awake() ? 'soundOff' : 'hearHim') }}
+                </button>
+              </div>
+            }
           </div>
         </div>
         <div class="medina" aria-hidden="true"></div>

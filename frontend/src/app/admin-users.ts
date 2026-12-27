@@ -34,6 +34,13 @@ const ROLES = { owner: 'Propriétaire', admin: 'Administrateur', user: 'Utilisat
             <option value="admin">Administrateur</option>
           </select>
         </label>
+        <label>Langue de l’email
+          <select name="lang">
+            <option value="ar">Darija</option>
+            <option value="fr">Français</option>
+            <option value="en">Anglais</option>
+          </select>
+        </label>
         <button type="submit" class="btn" [disabled]="busy()">Envoyer l’invitation</button>
       </form>
     }
@@ -119,7 +126,7 @@ export class AdminUsers {
     const email = String(data.get('email')).trim();
     const admin = data.get('role') === 'admin';
     if (admin && !confirm(`Donner l’accès administrateur à ${email} ?`)) return;
-    this.act(this.http.post('/api/admin/users/invite', { email, admin }), `Invitation envoyée à ${email}.`, () => form.reset());
+    this.act(this.http.post('/api/admin/users/invite', { email, admin, lang: data.get('lang') }), `Invitation envoyée à ${email}.`, () => form.reset());
   }
 
   setAdmin(email: string, admin: boolean): void {

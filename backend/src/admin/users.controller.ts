@@ -1,7 +1,8 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
-import { IsBoolean } from 'class-validator';
+import { IsBoolean, IsIn } from 'class-validator';
 import { Limit } from '../limit.js';
 import { AuthService, isOwner, normalizeEmail, type User } from '../auth/auth.service.js';
+import { MAIL_LANGS, type MailLang } from '../auth/mail-texts.js';
 import { MailService } from '../auth/mail.service.js';
 import { readProfile } from '../auth/profile.controller.js';
 import { AdminGuard, OwnerGuard } from '../auth/session.js';
@@ -16,6 +17,9 @@ class BlockDto {
 class InviteDto extends MemberDto {
   @IsBoolean()
   admin!: boolean;
+
+  @IsIn(MAIL_LANGS)
+  lang: MailLang = 'fr';
 }
 
 interface Row {
@@ -74,7 +78,7 @@ export class UsersController {
     const email = normalizeEmail(body.email);
     if (!this.mail.configured) throw new BadRequestException('L’envoi d’emails n’est pas configuré (SMTP_USER et SMTP_PASS).');
     if (body.admin) await this.team.add({ email });
-    await this.mail.sendInvitation(email, body.admin);
+    await this.mail.sendInvitation(email, body.admin, body.lang);
   }
 
   @Put(':id/blocked')

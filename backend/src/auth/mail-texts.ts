@@ -7,6 +7,7 @@ export interface MailText {
   title: string;
   lines: string[];
   list?: string[];
+  steps?: string[];
   after?: string[];
   button?: { label: string; path: string };
 }
@@ -14,10 +15,10 @@ export interface MailText {
 export type CodeKind = 'activate' | 'reset' | 'change';
 export type Notice = 'welcome' | 'security' | 'password' | 'moved' | 'deleted' | 'removed';
 
-export const LAYOUT: Record<MailLang, { legal: string; place: string; unsubscribe: string }> = {
-  fr: { place: 'DarijaConnect, Rabat, Maroc', legal: 'Prototype académique, sans lien avec une administration.', unsubscribe: 'Se désabonner des nouvelles' },
-  ar: { place: 'DarijaConnect، الرباط، المغرب', legal: 'نموذج أكاديمي، ما عندو علاقة بحتى إدارة.', unsubscribe: 'حبس الاشتراك فالجديد' },
-  en: { place: 'DarijaConnect, Rabat, Morocco', legal: 'Student prototype, not linked to any public authority.', unsubscribe: 'Unsubscribe from updates' },
+export const LAYOUT: Record<MailLang, { legal: string; place: string; sign: string; unsubscribe: string }> = {
+  fr: { sign: 'À bientôt,<br><b>Bellarj</b>, la cigogne de DarijaConnect', place: 'DarijaConnect, Rabat, Maroc', legal: 'Prototype académique, sans lien avec une administration.', unsubscribe: 'Se désabonner des nouvelles' },
+  ar: { sign: 'نتلاقاو قريب،<br><b>بلارج</b> ديال DarijaConnect', place: 'DarijaConnect، الرباط، المغرب', legal: 'نموذج أكاديمي، ما عندو علاقة بحتى إدارة.', unsubscribe: 'حبس الاشتراك فالجديد' },
+  en: { sign: 'See you soon,<br><b>Bellarj</b>, the DarijaConnect stork', place: 'DarijaConnect, Rabat, Morocco', legal: 'Student prototype, not linked to any public authority.', unsubscribe: 'Unsubscribe from updates' },
 };
 
 const CODE_END: Record<MailLang, string[]> = {
@@ -185,6 +186,98 @@ const NOTICES: Record<Notice, Record<MailLang, MailText>> = {
       title: 'Account deleted',
       lines: ['The DarijaConnect team deleted your account and chats.', 'If you think this is a mistake, write to us from the contact page.'],
       button: { label: 'Write to us', path: '/#contact' },
+    },
+  },
+};
+
+// `team` : la personne invitée a aussi accès à la page Administration.
+export const INVITATIONS: Record<'invitation' | 'team', Record<MailLang, MailText>> = {
+  invitation: {
+    fr: {
+      subject: 'Bellarj vous invite sur DarijaConnect',
+      title: 'Marhba ! La porte est ouverte.',
+      lines: [
+        'Moi, c’est Bellarj, la cigogne de DarijaConnect. L’équipe m’a demandé de vous inviter.',
+        'Passeport, carte nationale, train, permis, CNSS : posez-moi vos questions sur les services publics marocains. Je réponds en darija, en arabe, en français ou en anglais, avec la source de la réponse. Par exemple :',
+      ],
+      list: ['Que faut-il pour renouveler un passeport ?', 'chhal taman dyal lbitaqa lwataniya ?', 'كيفاش نجدد البيرمي ديالي؟'],
+      after: [
+        'C’est gratuit. Le compte est facultatif : il sert à retrouver vos discussions.',
+        'Si cette invitation ne vous concerne pas, ignorez-la : aucun compte n’a été créé.',
+      ],
+      button: { label: 'Créer mon compte', path: '/inscription' },
+    },
+    ar: {
+      subject: 'بلارج كيعرض عليك فDarijaConnect',
+      title: 'مرحبا بيك! الباب محلول.',
+      lines: [
+        'أنا بلارج ديال DarijaConnect، والفريق طلب مني نعرض عليك.',
+        'الباسبور، لاكارط، التران، البيرمي، الضمان: سولني على أي حاجة بغيتي فالخدمات العمومية ديال المغرب. كنجاوبك بالدارجة، بالعربية، بالفرنسية ولا بالإنجليزية، ومعاه المصدر ديال الجواب. مثلا:',
+      ],
+      list: ['شنو خاصني باش نجدد الباسبور؟', 'chhal taman dyal lbitaqa lwataniya ?', 'كيفاش نجدد البيرمي ديالي؟'],
+      after: ['كلشي فابور. والحساب ماشي ضروري: كينفعك باش تلقى المحادثات ديالك.', 'إلا هاد الدعوة ماشي ليك، ما تديهاش فيها: ما تفتح حتى حساب.'],
+      button: { label: 'فتح حساب', path: '/inscription' },
+    },
+    en: {
+      subject: 'Bellarj invites you to DarijaConnect',
+      title: 'Marhba! The door is open.',
+      lines: [
+        'I’m Bellarj, the DarijaConnect stork. The team asked me to invite you.',
+        'Passport, national ID, trains, driving licence, CNSS: ask me about public services in Morocco. I answer in Darija, Arabic, French or English, and show where the answer comes from. For example:',
+      ],
+      list: ['What do I need to renew a passport?', 'chhal taman dyal lbitaqa lwataniya ?', 'كيفاش نجدد البيرمي ديالي؟'],
+      after: ['It’s free. An account is optional: it lets you find your chats again.', 'If this invitation isn’t for you, ignore it: no account has been created.'],
+      button: { label: 'Create my account', path: '/inscription' },
+    },
+  },
+  team: {
+    fr: {
+      subject: 'Bellarj vous remet la clé de DarijaConnect',
+      title: 'Voici la clé : vous êtes administrateur',
+      lines: [
+        'Moi, c’est Bellarj, la cigogne de DarijaConnect. Je réponds aux questions sur les services publics marocains, mais seulement aussi bien que les sources qu’on me donne.',
+        'L’équipe compte sur vous pour m’aider à les compléter. Pour commencer :',
+      ],
+      steps: [
+        'Créez votre compte avec cette adresse email, ou connectez-vous si vous en avez déjà un.',
+        'Ouvrez la page Administration : l’onglet Sources montre les thèmes qui n’ont encore rien.',
+        'Ajoutez une fiche, un PDF ou une page officielle. Je m’en sers dès la question suivante.',
+      ],
+      after: [
+        'Vous pourrez aussi voir la liste des inscrits et préparer les nouvelles envoyées par email.',
+        'Si vous n’attendiez pas ce message, ignorez-le : aucun compte n’a été créé.',
+      ],
+      button: { label: 'Prendre la clé', path: '/inscription' },
+    },
+    ar: {
+      subject: 'بلارج كيعطيك الساروت ديال DarijaConnect',
+      title: 'ها الساروت: وليتي من الفريق ديال الإدارة',
+      lines: [
+        'أنا بلارج ديال DarijaConnect. كنجاوب الناس على الخدمات العمومية ديال المغرب، ولكن الجواب ديالي مزيان غير على قد المصادر اللي عندي.',
+        'الفريق معوّل عليك تعاوني نكملهم. باش تبدا:',
+      ],
+      steps: [
+        'فتح حساب بهاد الإيميل، ولا دخل إلا كان عندك ديجا.',
+        'حل صفحة الإدارة (Administration): فخانة Sources كتبان ليك المواضيع اللي مازال ما فيهم والو.',
+        'زيد بطاقة، PDF ولا صفحة رسمية. كنخدم بيها من السؤال اللي جاي.',
+      ],
+      after: ['تقدر حتى تشوف شكون تسجل، وتوجد الجديد اللي كيتصيفط بالإيميل.', 'إلا ما كنتيش كتسنى هاد الميساج، ما تديهاش فيه: ما تفتح حتى حساب.'],
+      button: { label: 'شد الساروت', path: '/inscription' },
+    },
+    en: {
+      subject: 'Bellarj hands you the key to DarijaConnect',
+      title: 'Here is the key: you are an administrator',
+      lines: [
+        'I’m Bellarj, the DarijaConnect stork. I answer questions about public services in Morocco, but only as well as the sources I’m given.',
+        'The team is counting on you to help me complete them. To get started:',
+      ],
+      steps: [
+        'Create your account with this email address, or sign in if you already have one.',
+        'Open the Administration page (in French): the Sources tab shows the topics that are still empty.',
+        'Add a note, a PDF or an official page. I use it from the very next question.',
+      ],
+      after: ['You can also see who has signed up and prepare the news sent by email.', 'If you weren’t expecting this message, ignore it: no account has been created.'],
+      button: { label: 'Take the key', path: '/inscription' },
     },
   },
 };

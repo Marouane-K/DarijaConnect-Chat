@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Chat } from './chat';
 import { ARABE } from './arabe';
 import { Conversation } from './conversation';
@@ -88,9 +88,59 @@ describe('Bellarj', () => {
     expect(guide.voice.speaking()).toBe(text);
   });
 
-  it('reste muet tant que le son n’est pas activé, et caché si on le demande', async () => {
+  it('se présente à voix haute au premier clic, une fois par visite, dès que la langue est choisie', async () => {
+    localStorage.clear();
+    sessionStorage.clear();
     const { guide } = await setup();
-    expect(guide.sound()).toBe(false);
+    const play = vi.spyOn(guide.voice, 'play').mockResolvedValue(true);
+    vi.useFakeTimers();
+    try {
+      document.body.click();
+      await vi.advanceTimersByTimeAsync(400);
+      expect([guide.sound(), guide.awake(), play.mock.calls.length]).toEqual([true, false, 0]);
+      TestBed.inject(I18n).use('fr');
+      document.body.click();
+      document.body.click();
+      await vi.advanceTimersByTimeAsync(400);
+      expect(play).toHaveBeenCalledExactlyOnceWith('/voix/fr-sayHello.mp3');
+      expect(guide.line()).toBe('sayHello');
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(guide.line()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('se tait quand on coupe le son, et le retient', async () => {
+    const { guide } = await setup();
+    const play = vi.spyOn(guide.voice, 'play').mockResolvedValue(true);
+    guide.toggleSound();
+    expect([guide.sound(), localStorage.getItem('dc_son')]).toEqual([false, 'non']);
+    document.body.click();
+    guide.tip('sayServices');
+    expect(guide.line()).toBe('sayServices');
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('ne lit pas les réponses de la page de chat sans qu’on le demande', async () => {
+    const { conversation, http, guide } = await setup();
+    const read = vi.spyOn(guide.voice, 'read').mockResolvedValue();
+    const url = vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/chat');
+    const ask = async () => {
+      const sent = conversation.send('Question');
+      http.expectOne('/api/chat').flush(answer);
+      await sent;
+      TestBed.tick();
+    };
+    await ask();
+    expect(read).not.toHaveBeenCalled();
+    url.mockReturnValue('/');
+    await ask();
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('reste caché si on le demande', async () => {
+    const { guide } = await setup();
     guide.hide(true);
     guide.tip('sayServices');
     expect(guide.line()).toBe('');

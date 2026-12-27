@@ -84,8 +84,8 @@
             </select>
           }
           </div>
-          <button type="button" class="icon voice-switch" [attr.aria-pressed]="guide.sound()" [attr.aria-label]="t(guide.sound() ? 'soundOff' : 'soundOn')" [title]="t(guide.sound() ? 'soundOff' : 'soundOn')" (click)="guide.toggleSound()">
-            <app-icon [name]="guide.sound() ? 'sound' : 'mute'" />
+          <button type="button" class="icon voice-switch" [attr.aria-pressed]="guide.reads()" [attr.aria-label]="t(guide.reads() ? 'soundOff' : 'soundOn')" [title]="t(guide.reads() ? 'soundOff' : 'soundOn')" (click)="guide.toggleSound(!guide.reads())">
+            <app-icon [name]="guide.reads() ? 'sound' : 'mute'" />
           </button>
           @if (voice.canRecord) {
             <button type="button" class="icon mic" [class.on]="voice.recording()" [disabled]="voice.finishing()"

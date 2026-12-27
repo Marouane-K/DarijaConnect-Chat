@@ -1,8 +1,9 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { setTimeout } from 'node:timers/promises';
 import nodemailer, { type Transporter } from 'nodemailer';
-import { BAND, LOGO, WELCOME } from './mail-images.js';
+import { HEADER, INVITATION, SMALL, TEAM, WELCOME } from './mail-images.js';
 import { background, siteUrl } from '../platform.js';
-import { type CodeKind, codeText, LAYOUT, type MailLang, type Notice, noticeText } from './mail-texts.js';
+import { type CodeKind, codeText, INVITATIONS, LAYOUT, type MailLang, type Notice, noticeText } from './mail-texts.js';
 
 export interface Mail {
   subject: string;
@@ -10,11 +11,15 @@ export interface Mail {
   lines: string[];
   // Liste à puces, puis paragraphes qui la suivent.
   list?: string[];
+  // Étapes numérotées.
+  steps?: string[];
   after?: string[];
   // Langue du pied de page ; le français par défaut.
   lang?: MailLang;
   title?: string;
   code?: string;
+  // Illustration de Bellarj ; `picture` la remplace par une image choisie (newsletter).
+  scene?: keyof typeof SCENES;
   picture?: { data: Buffer; type: string };
   // `url` : page externe ; sinon `path` sur notre site.
   button?: { label: string; path: string; url?: string };
@@ -29,8 +34,9 @@ const shownButton = (mail: Mail) => (mail.button && (mail.button.url || isOnline
 const byMail = () => `mailto:${sender()}?subject=Desabonnement`;
 const unsubscribeLink = (mail: Mail) => mail.unsubscribePath && (isOnline() ? siteUrl() + mail.unsubscribePath : byMail());
 
+// L'espace avant « : ! ? ; » devient insécable, pour que le signe ne passe pas seul à la ligne.
 const escape = (text: string) =>
-  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!).replace(/ (?=[:!?;»])/g, '&nbsp;');
 
 const target = (button: NonNullable<Mail['button']>) => button.url || siteUrl() + button.path;
 
@@ -41,6 +47,7 @@ export function renderText(mail: Mail): string {
     ...(mail.code ? [mail.code] : []),
     ...mail.lines,
     ...(mail.list ? [mail.list.map((item) => `- ${item}`).join('\n')] : []),
+    ...(mail.steps ? [mail.steps.map((step, i) => `${i + 1}. ${step}`).join('\n')] : []),
     ...(mail.after ?? []),
     ...(button ? [`${button.label} : ${target(button)}`] : []),
     `--\n${layout.place}\n${layout.legal}`,
@@ -48,17 +55,16 @@ export function renderText(mail: Mail): string {
   ].join('\n\n');
 }
 
+// L'illustration de chaque email. Sans précision, le petit portrait de Bellarj.
+const SCENES = { welcome: WELCOME, invitation: INVITATION, team: TEAM, small: SMALL };
+
 // Images jointes au message (« cid: ») : elles s'affichent sans être chargées depuis un site.
-// Les messages courts (codes, alertes) n'ont que le logo : trop d'images pour peu de texte ressemble à du spam.
+// Deux au plus, l'en-tête avec le logo et l'illustration : trop d'images pour peu de texte ressemble à du spam.
 function pictures(mail: Mail) {
+  const jpeg = (data: string) => ({ type: 'image/jpeg', data: Buffer.from(data, 'base64') });
   return [
-    { cid: 'logo', filename: 'logo.png', type: 'image/png', data: Buffer.from(LOGO, 'base64') },
-    ...(mail.picture
-      ? [
-          { cid: 'zellige', filename: 'zellige.png', type: 'image/png', data: Buffer.from(BAND, 'base64') },
-          { cid: 'photo', filename: mail.picture.type === 'image/png' ? 'photo.png' : 'photo.jpg', ...mail.picture },
-        ]
-      : []),
+    { cid: 'logo', filename: 'darijaconnect.jpg', ...jpeg(HEADER) },
+    { cid: 'photo', filename: mail.picture?.type === 'image/png' ? 'photo.png' : 'photo.jpg', ...(mail.picture ?? jpeg(SCENES[mail.scene ?? 'small'])) },
   ];
 }
 
@@ -66,28 +72,33 @@ function pictures(mail: Mail) {
 export function renderHtml(mail: Mail, preview = false): string {
   const lang = mail.lang ?? 'fr';
   const layout = LAYOUT[lang];
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const p = (text: string) =>
     `<p dir="auto" style="margin:0 0 16px;line-height:1.7">${escape(text).replace(/\n/g, '<br>')}</p>`;
+  const image = (cid: string, alt: string) =>
+    `<img src="cid:${cid}" alt="${alt}" width="560" style="display:block;width:100%;height:auto;border:0;color:#ffffff;font-size:24px;font-weight:bold;text-align:center">`;
+  // Un carreau numéroté par étape.
+  const step = (text: string, i: number) =>
+    `<tr><td width="38" valign="top" style="padding:0 0 12px"><div style="width:34px;height:34px;line-height:34px;text-align:center;background:${['#0d5c46', '#2a3eb1', '#a63d26'][i % 3]};color:#ffffff;font-weight:bold">${i + 1}</div></td><td valign="top" style="padding:4px 12px 12px;line-height:1.6">${escape(text)}</td></tr>`;
   const button = shownButton(mail);
-  const band = !mail.picture ? '<tr><td style="height:6px;background:#e0a030;font-size:0;line-height:0">&nbsp;</td></tr>' : '<tr><td style="font-size:0;line-height:0"><img src="cid:zellige" alt="" width="560" style="display:block;width:100%;height:auto;border:0"></td></tr>';
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(mail.subject)}</title></head>
-<body style="margin:0;background:#e8f1ed;font-family:Tahoma,Arial,sans-serif;color:#18302a">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8f1ed"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
-${band}
-<tr><td align="center" style="background:#0a3d30;padding:22px 24px 20px"><img src="cid:logo" alt="DarijaConnect" width="84" height="84" style="display:block;border:0;margin:0 auto 8px"><span style="color:#ffffff;font-family:Georgia,serif;font-size:22px;font-weight:bold">DarijaConnect</span></td></tr>
-${mail.picture ? '<tr><td style="font-size:0;line-height:0"><img src="cid:photo" alt="" width="560" style="display:block;width:100%;height:auto;border:0"></td></tr>' : ''}
-<tr><td style="padding:28px 28px 20px;font-size:16px">
-${mail.title ? `<h1 dir="auto" style="margin:0 0 16px;font-family:Georgia,serif;font-size:26px;line-height:1.3;color:#0d5c46">${escape(mail.title)}</h1>` : ''}
-${mail.code ? `<p style="margin:0 0 20px;padding:16px;text-align:center;background:#fbf3e2;border:2px solid #e0a030;font-size:32px;font-weight:bold;letter-spacing:8px;color:#0d5c46">${escape(mail.code)}</p>` : ''}
+<body style="margin:0;background:#c3dbe5;font-family:Tahoma,Verdana,Arial,sans-serif;color:#18302a">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#c3dbe5"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:566px;background:#ffffff;border:3px double #0d5c46">
+<tr><td style="background:#0a3d30;font-size:0;line-height:0">${image('logo', 'DarijaConnect')}</td></tr>
+<tr><td style="background:#0a3d30;font-size:0;line-height:0">${image('photo', '')}</td></tr>
+<tr><td style="padding:28px 26px 22px;font-size:16px">
+${mail.title ? `<h1 dir="auto" style="margin:0 0 16px;font-size:25px;line-height:1.35;color:#0d5c46">${escape(mail.title)}</h1>` : ''}
+${mail.code ? `<p style="margin:0 0 20px;padding:18px 8px;text-align:center;background:#fbf3e2;border:4px double #c98a1b;font-size:32px;font-weight:bold;letter-spacing:8px;color:#0d5c46" dir="ltr">${escape(mail.code)}</p>` : ''}
 ${mail.lines.map(p).join('\n')}
-${(mail.list ?? []).map((item) => `<p dir="auto" style="margin:0 0 8px;padding:10px 14px;background:#e8f1ed;border-radius:10px;line-height:1.6">${escape(item)}</p>`).join('\n')}
+${(mail.list ?? []).map((item) => `<p dir="auto" style="margin:0 0 8px;padding:11px 14px;background:#e8f1ed;border:1px solid #a9b8b1;line-height:1.6">${escape(item)}</p>`).join('\n')}
+${mail.steps?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="margin:4px 0 4px;font-size:16px">${mail.steps.map(step).join('')}</table>` : ''}
 ${mail.after?.length ? `<div style="height:12px"></div>${mail.after.map(p).join('\n')}` : ''}
-${button ? `<p style="margin:24px 0 8px;text-align:center"><a href="${escape(target(button))}" style="background:#0d5c46;color:#ffffff;padding:14px 26px;text-decoration:none;border-radius:6px;border-bottom:3px solid #e0a030;display:inline-block;font-weight:bold">${escape(button.label)}</a></p>` : ''}
+${button ? `<p style="margin:22px 0 10px;text-align:center"><a href="${escape(target(button))}" style="background:#0d5c46;color:#ffffff;padding:15px 30px;text-decoration:none;border:4px double #f2c46d;display:inline-block;font-weight:bold">${escape(button.label)}</a></p>` : ''}
+${mail.scene ? `<p dir="${dir}" style="margin:22px 0 0;line-height:1.6;color:#4d5f58">${layout.sign}</p>` : ''}
 </td></tr>
-<tr><td align="center" style="padding:18px 24px;font-size:12px;line-height:1.6;color:#4d5f58;background:#fbfaf7" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">${layout.place}<br>${layout.legal}
-${mail.unsubscribePath ? `<br><a href="${escape(unsubscribeLink(mail)!)}" style="color:#4d5f58">${layout.unsubscribe}</a>` : ''}</td></tr>
-${band}
+<tr><td align="center" style="padding:18px 24px;font-size:12px;line-height:1.7;color:#3f5049;background:#fbf3e2;border-top:3px double #c98a1b" dir="${dir}">${layout.place}<br>${layout.legal}
+${mail.unsubscribePath ? `<br><a href="${escape(unsubscribeLink(mail)!)}" style="color:#3f5049">${layout.unsubscribe}</a>` : ''}</td></tr>
 </table></td></tr></table></body></html>`;
   if (!preview) return html;
   return pictures(mail).reduce((all, { cid, type, data }) => all.replaceAll(`cid:${cid}`, `data:${type};base64,${data.toString('base64')}`), html);
@@ -155,35 +166,24 @@ export class MailService {
     }
   }
 
-  async sendInvitation(email: string, admin: boolean): Promise<void> {
+  async sendInvitation(email: string, admin: boolean, lang: MailLang): Promise<void> {
     try {
-      await this.send(email, {
-        subject: 'Vous êtes invité sur DarijaConnect',
-        title: 'مرحبا بيك فDarijaConnect',
-        lines: [
-          'Vous recevez cette invitation de l’équipe DarijaConnect, l’assistant qui répond en darija, en arabe et en français sur les démarches publiques au Maroc.',
-          admin
-            ? 'Vous pouvez aussi nous aider à ajouter des sources officielles : votre adresse a l’accès à la page Administration.'
-            : 'Créer un compte est facultatif : il sert à retrouver vos discussions.',
-          'Inscrivez-vous avec cette adresse email, ou avec Google si c’est une adresse Google.',
-          'Si vous n’êtes pas concerné, ignorez ce message : aucun compte n’a été créé.',
-        ],
-        button: { label: 'Créer mon compte', path: '/inscription' },
-      });
+      await this.send(email, { ...INVITATIONS[admin ? 'team' : 'invitation'][lang], lang, scene: admin ? 'team' : 'invitation' });
     } catch (error) {
       this.logger.warn(`Invitation non envoyée : ${(error as Error).message}`);
       throw new ServiceUnavailableException('L’invitation n’est pas partie. Vérifiez l’adresse et réessayez.');
     }
   }
 
-  // Emails d'information : un échec ne doit jamais bloquer la connexion.
-  notify(email: string, kind: Notice, lang: MailLang, name?: string): void {
+  // Emails d'information : un échec ne doit jamais bloquer la connexion. Deux essais, puis on renonce.
+  // Attendre la promesse garantit l'envoi avant la fin de la requête, sans la retenir plus de 8 secondes.
+  async notify(email: string, kind: Notice, lang: MailLang, name?: string): Promise<void> {
     if (!this.configured) return;
-    const picture = kind === 'welcome' ? { data: Buffer.from(WELCOME, 'base64'), type: 'image/jpeg' } : undefined;
-    background(
-      this.send(email, { ...noticeText(kind, lang, name), lang, picture }).catch((error: Error) =>
-        this.logger.warn(`Email ${kind} non envoyé : ${error.message}`),
-      ),
-    );
+    const mail: Mail = { ...noticeText(kind, lang, name), lang, ...(kind === 'welcome' && { scene: 'welcome' }) };
+    const work = this.send(email, mail)
+      .catch(() => setTimeout(1_000).then(() => this.send(email, mail)))
+      .catch((error: Error) => this.logger.warn(`Email ${kind} non envoyé : ${error.message}`));
+    background(work);
+    await Promise.race([work, setTimeout(8_000, undefined, { ref: false })]);
   }
 }

@@ -110,7 +110,7 @@ export class AuthService {
     await this.tryPassword(user.email, current);
     await this.db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [user.id, await hashPassword(password)]);
     await this.db.query('DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2', [user.id, fingerprint(token ?? '')]);
-    this.mail.notify(user.email, 'password', user.lang);
+    void this.mail.notify(user.email, 'password', user.lang);
   }
 
   async changeLang(user: User, lang: MailLang): Promise<void> {
@@ -152,7 +152,7 @@ export class AuthService {
     }
     await this.db.query('UPDATE users SET email = $2 WHERE id = $1', [user.id, email]);
     await this.db.query('UPDATE admins SET email = $2 WHERE email = $1', [user.email, email]);
-    this.mail.notify(user.email, 'moved', user.lang);
+    void this.mail.notify(user.email, 'moved', user.lang);
   }
 
   private async consumeCode(email: string, code: string): Promise<void> {
@@ -213,9 +213,10 @@ export class AuthService {
       [fingerprint(token), user.id, SESSION_DAYS],
     );
     const device = fingerprint(`appareil:${user.id}`);
-    if (user.created) this.mail.notify(email, 'welcome', user.lang, name);
-    else if (signup.hash) this.mail.notify(email, 'password', user.lang);
-    else if (knownDevice !== device) this.mail.notify(email, 'security', user.lang);
+    // La bienvenue est attendue : en ligne, le serveur peut s'arrêter juste après la réponse.
+    if (user.created) await this.mail.notify(email, 'welcome', user.lang, name);
+    else if (signup.hash) void this.mail.notify(email, 'password', user.lang);
+    else if (knownDevice !== device) void this.mail.notify(email, 'security', user.lang);
     return { token, device, created: user.created };
   }
 
@@ -250,6 +251,6 @@ export class AuthService {
     await this.db.query('DELETE FROM login_codes WHERE email = $1', [user.email]);
     await this.db.query('DELETE FROM admins WHERE email = $1', [user.email]);
     await this.db.query('DELETE FROM users WHERE id = $1', [user.id]);
-    this.mail.notify(user.email, notice, user.lang);
+    void this.mail.notify(user.email, notice, user.lang);
   }
 }

@@ -65,6 +65,8 @@ export const ARABE: Record<Key, string> = {
   showBellarj: 'استدعاء بلارج',
   soundOn: 'تشغيل صوته',
   soundOff: 'كتم صوته',
+  hearHim: 'استمع إلى بلارج',
+  talkToBellarj: 'تكلم مع بلارج',
   tour: 'جولة في الموقع',
   stopTour: 'إيقاف الجولة',
   talkToHim: 'تكلم',

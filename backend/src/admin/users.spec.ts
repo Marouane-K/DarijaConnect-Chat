@@ -59,11 +59,11 @@ describe('utilisateurs', () => {
 
   it('donne l’accès administrateur seulement si l’invitation le demande', async () => {
     const { controller, add, sendInvitation } = setup();
-    await controller.invite({ email: 'A@b.ma', admin: false });
+    await controller.invite({ email: 'A@b.ma', admin: false, lang: 'fr' });
     expect(add).not.toHaveBeenCalled();
-    await controller.invite({ email: 'A@b.ma', admin: true });
+    await controller.invite({ email: 'A@b.ma', admin: true, lang: 'ar' });
     expect(add).toHaveBeenCalledWith({ email: 'a@b.ma' });
-    expect(sendInvitation).toHaveBeenLastCalledWith('a@b.ma', true);
+    expect(sendInvitation).toHaveBeenLastCalledWith('a@b.ma', true, 'ar');
   });
 });
 

@@ -35,6 +35,11 @@ const PAPERS = ['#0d5c46', '#2a3eb1', '#a63d26', '#8a5a0a', '#14697a'];
       @if (flat()) { <img class="flat" src="bellarj.png" alt="" /> }
       <button type="button" class="mascot-hit" [attr.aria-label]="t(onChat() ? 'talkToHim' : guide.open() ? 'closeBellarj' : 'openBellarj')"
         [attr.aria-expanded]="onChat() ? null : guide.open()" (click)="touch()" (pointerenter)="guide.wave()"></button>
+      @if (!onChat() && !guide.open() && guide.place() !== 'hero') {
+        <button type="button" class="mascot-sound" [attr.aria-label]="t(guide.sound() ? 'soundOff' : 'soundOn')" [title]="t(guide.sound() ? 'soundOff' : 'soundOn')" (click)="guide.toggleSound()">
+          <app-icon [name]="guide.sound() ? 'sound' : 'mute'" />
+        </button>
+      }
       @if (guide.line(); as line) {
         <div class="says" role="status">
           <p>{{ t(line) }}</p>
@@ -274,8 +279,10 @@ export class Mascot implements OnDestroy {
     // La bulle s'ouvre vers le milieu de l'écran.
     element.classList.toggle('to-right', box.x + box.width / 2 < innerWidth / 2);
     element.classList.toggle('below', box.y < 150);
-    // À côté du titre « Parlez », la bulle passe au-dessus pour ne pas le cacher.
-    element.classList.toggle('above', this.perch?.dataset['tip'] === 'sayVoice');
+    // Sur l'accueil et à côté du titre « Parlez », la bulle passe au-dessus pour ne cacher ni le texte ni les boutons.
+    const hero = this.perch?.dataset['place'] === 'hero';
+    element.classList.toggle('above', hero || this.perch?.dataset['tip'] === 'sayVoice');
+    element.classList.toggle('hero-says', hero);
     this.box = box;
 
     const height = Math.round(k < 1 && this.from ? Math.max(this.from.height, target.height) : target.height);

@@ -4,8 +4,7 @@ import { vi } from 'vitest';
 import type { Database } from '../rag/database.js';
 import { AuthService, isOwner, type User } from './auth.service.js';
 import { decrypt, encrypt, fingerprint } from './crypto.js';
-import type { MailService } from './mail.service.js';
-import { renderHtml, renderText } from './mail.service.js';
+import { MailService, renderHtml, renderText } from './mail.service.js';
 import { codeText, MAIL_LANGS, noticeText } from './mail-texts.js';
 import { checkPassword, hashPassword, isWeak } from './password.js';
 import { AdminGuard, OwnerGuard, sessionToken } from './session.js';
@@ -243,6 +242,36 @@ describe('emails', () => {
     expect(html).toContain('lang="ar"');
     expect(html).toContain('بلارج');
     expect(html).toContain('cid:logo');
+  });
+
+  it('invite dans la langue choisie, avec les étapes pour un administrateur', async () => {
+    const service = new MailService();
+    const send = vi.spyOn(service, 'send').mockResolvedValue();
+    for (const lang of ['fr', 'ar', 'en'] as const) {
+      await service.sendInvitation('a@b.ma', true, lang);
+      const team = send.mock.lastCall![1];
+      expect(team).toMatchObject({ lang, scene: 'team', button: { path: '/inscription' } });
+      expect(team.steps).toHaveLength(3);
+      expect(renderHtml(team)).toContain(`lang="${lang}"`);
+      expect(renderText(team)).toContain(`3. ${team.steps![2]}`);
+      await service.sendInvitation('a@b.ma', false, lang);
+      expect(send.mock.lastCall![1]).toMatchObject({ lang, scene: 'invitation' });
+      expect(send.mock.lastCall![1].steps).toBeUndefined();
+    }
+  });
+
+  it('souhaite la bienvenue avant de répondre, avec un deuxième essai, sans jamais bloquer l’inscription', async () => {
+    vi.stubEnv('SMTP_USER', 'nous@exemple.ma');
+    vi.stubEnv('SMTP_PASS', 'x');
+    const service = new MailService();
+    let arrived = false;
+    const send = vi.spyOn(service, 'send').mockRejectedValueOnce(new Error('coupure')).mockImplementationOnce(async () => void (arrived = true));
+    await service.notify('a@b.ma', 'welcome', 'ar', 'Sara');
+    expect(arrived).toBe(true);
+    expect(send).toHaveBeenLastCalledWith('a@b.ma', expect.objectContaining({ lang: 'ar', scene: 'welcome', title: expect.stringContaining('Sara') }));
+    send.mockRejectedValue(new Error('panne'));
+    await expect(service.notify('a@b.ma', 'welcome', 'fr')).resolves.toBeUndefined();
+    vi.unstubAllEnvs();
   });
 
   it('échappe le HTML et garde le lien de désabonnement', () => {
