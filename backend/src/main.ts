@@ -29,4 +29,6 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-await bootstrap();
+// Sans « await » : Vercel capte le serveur pendant listen() et n'en confirme jamais l'ouverture.
+// Attendre ici bloquerait le chargement du module (arrêt avec le code 13).
+void bootstrap();

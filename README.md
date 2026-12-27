@@ -76,7 +76,7 @@ Dans `backend/.env` :
   rend les anciennes discussions illisibles.
 - `SMTP_USER` et `SMTP_PASS` envoient les emails (Gmail : mot de passe d'application).
   Sans eux, en développement, le code de vérification s'affiche dans le terminal du backend.
-- `GOOGLE_CLIENT_ID` active le bouton Google. Origine à autoriser : http://localhost:4200.
+- `GOOGLE_CLIENT_ID` active le bouton Google. Origines à autoriser : http://localhost:4200 et https://darijaconnect-chat.vercel.app.
 
 Inscription sur `/inscription` : langue, email et mot de passe, puis un code reçu par email active le compte. Ensuite,
 on se connecte avec le mot de passe ou avec Google, sans code. Le code ne revient que pour un mot de passe oublié ou un
@@ -97,6 +97,8 @@ L'historique est chiffré par le serveur (AES-256-GCM), pas de bout en bout : qu
 peut le lire. Les questions sont envoyées au fournisseur du modèle choisi.
 
 ## Mise en ligne (Vercel)
+
+Site : https://darijaconnect-chat.vercel.app (administration : https://darijaconnect-chat.vercel.app/admin, API : https://darijaconnect-chat.vercel.app/api/docs).
 
 Un seul projet Vercel héberge l'interface et le serveur (`vercel.json`) : `/api/*` va au backend, le reste à Angular.
 
@@ -120,7 +122,7 @@ Le formulaire de contact écrit à `CONTACT_EMAIL`, ou à défaut à la premièr
 
 ## Administration du corpus
 
-Page http://localhost:4200/admin, réservée au propriétaire (`ADMIN_EMAILS` dans `backend/.env`, adresses séparées
+Page https://darijaconnect-chat.vercel.app/admin (ou http://localhost:4200/admin sur un PC), réservée au propriétaire (`ADMIN_EMAILS` dans `backend/.env`, adresses séparées
 par des virgules) et aux administrateurs qu'il ajoute depuis cette page. Le tableau des thèmes montre ceux sans source.
 On y ajoute une fiche, un PDF ou une page web par thème, et on supprime un document.
 

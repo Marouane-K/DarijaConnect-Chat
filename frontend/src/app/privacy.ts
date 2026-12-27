@@ -14,11 +14,12 @@ const FR: Part[] = [
   {
     title: 'Avec un compte',
     text: [
-      'Nous gardons votre adresse email, votre choix de recevoir ou non nos nouvelles, et vos discussions, qu’elles viennent du chat ou de la mascotte. Ni photo, ni mesure d’audience.',
+      'Nous gardons votre adresse email, votre choix de recevoir ou non nos nouvelles, et vos discussions, qu’elles viennent du chat ou de la mascotte. Ni photo, ni publicité.',
       'Votre mot de passe n’est jamais gardé tel quel : nous gardons une empreinte qui permet de le vérifier, pas de le relire. Si vous entrez avec Google, il n’y en a pas besoin. Nous gardons aussi la langue choisie pour vos emails.',
       'Vous pouvez ajouter votre nom, votre téléphone et votre adresse. C’est facultatif : ces informations sont chiffrées, ne servent pas au chat et ne sont jamais envoyées à un fournisseur d’IA.',
       'Les administrateurs voient votre email, votre nom, la date d’inscription et votre dernière visite, pour gérer les comptes. Ils ne voient ni votre téléphone, ni votre adresse, ni vos discussions.',
       'Un cookie garde votre connexion et un autre reconnaît ce navigateur, pour vous prévenir par email d’une connexion depuis un appareil inconnu.',
+      'Vercel, qui héberge le site, mesure la vitesse des pages : page ouverte, type d’appareil, navigateur, connexion et pays. Ni votre nom, ni votre email, ni vos questions n’en font partie.',
       'Les nouvelles sont envoyées seulement si vous les demandez, et chaque message a un lien pour se désabonner. Nos emails passent par Gmail. Un message envoyé par le formulaire de contact arrive dans notre boîte email et n’entre pas dans la base.',
       'Les discussions sont chiffrées avant d’entrer dans la base et l’application ne les montre qu’à votre compte. La clé est sur notre serveur : ce n’est donc pas un chiffrement de bout en bout.',
     ],
@@ -41,11 +42,12 @@ const AR: Part[] = [
   {
     title: 'بالحساب',
     text: [
-      'كنحتافظو بالإيميل ديالك، واش بغيتي تتوصل بالجديد ولا لا، والمحادثات ديالك، سواء من الشات ولا من بلارج. لا تصاور، لا تتبع.',
+      'كنحتافظو بالإيميل ديالك، واش بغيتي تتوصل بالجديد ولا لا، والمحادثات ديالك، سواء من الشات ولا من بلارج. لا تصاور، لا إشهار.',
       'المودباس ديالك عمرو ما كيتسجل كيف هو: كنحتافظو غير ببصمة كتخلينا نتأكدو منو، ماشي نقراوه. إلا دخلتي ب Google، ما محتاجوش. وكنحتافظو حتى باللغة اللي ختاريتي للإيميلات.',
       'تقدر تزيد السمية والتيليفون والعنوان. هادشي اختياري: كيتشفر، ما كيستعملوش الشات، وعمرو ما كيمشي لشي شركة ديال الذكاء الاصطناعي.',
       'المسؤولين كيشوفو الإيميل، السمية، نهار التسجيل وآخر زيارة، باش يسيرو الحسابات. ما كيشوفوش التيليفون، ولا العنوان، ولا المحادثات.',
       'كاين كوكي كيخلي الحساب محلول، وواحد آخر كيعرف هاد المتصفح، باش نعلموك بالإيميل إلا دخل شي حد من جهاز ما معروفش.',
+      'Vercel، اللي كيستضيف الموقع، كيقيس السرعة ديال الصفحات: الصفحة اللي تحلات، نوع الجهاز، المتصفح، الكونيكسيون والبلاد. لا سميتك، لا الإيميل ديالك، لا الأسئلة ديالك ما كاينين فيها.',
       'الجديد كيتصيفط غير إلا طلبتيه، وكل ميساج فيه رابط باش تحبس. الإيميلات ديالنا كيدوزو من Gmail. الميساج اللي كتصيفط من صفحة التواصل كيوصل للإيميل ديالنا وما كيدخلش لقاعدة البيانات.',
       'المحادثات كيتشفرو قبل ما يتسجلو، والتطبيق كيوريهم غير للحساب ديالك. المفتاح كاين فالسيرفور ديالنا، يعني ماشي تشفير من الطرف للطرف.',
     ],
@@ -68,11 +70,12 @@ const EN: Part[] = [
   {
     title: 'With an account',
     text: [
-      'We keep your email address, whether you want our updates, and your chats, both from the chat page and from the mascot. No photo, no audience tracking.',
+      'We keep your email address, whether you want our updates, and your chats, both from the chat page and from the mascot. No photo, no advertising.',
       'Your password is never kept as is: we keep a fingerprint that lets us check it, not read it. If you sign in with Google, you don’t need one. We also keep the language you chose for your emails.',
       'You can add your name, phone and address. This is optional: these details are encrypted, are not used by the chat and are never sent to an AI provider.',
       'Administrators see your email, name, sign-up date and last visit, to manage accounts. They cannot see your phone, address or chats.',
       'One cookie keeps you signed in and another recognises this browser, so we can email you when someone signs in from an unknown device.',
+      'Vercel, which hosts the site, measures page speed: page opened, device type, browser, connection and country. Your name, email and questions are never part of it.',
       'Updates are sent only if you ask for them, and every message has an unsubscribe link. Our emails go through Gmail. A message sent from the contact form arrives in our mailbox and is not stored in the database.',
       'Chats are encrypted before they enter the database, and the app shows them only to your account. The key is on our server, so this is not end-to-end encryption.',
     ],
