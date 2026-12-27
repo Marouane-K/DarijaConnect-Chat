@@ -96,6 +96,16 @@ d'envoi (SPF, DKIM et DMARC), puis réglez `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`
 L'historique est chiffré par le serveur (AES-256-GCM), pas de bout en bout : qui détient la base et `APP_SECRET`
 peut le lire. Les questions sont envoyées au fournisseur du modèle choisi.
 
+## Mise en ligne (Vercel)
+
+Un seul projet Vercel héberge l'interface et le serveur (`vercel.json`) : `/api/*` va au backend, le reste à Angular.
+
+1. Dans Vercel : **Add New → Project**, puis importez le dépôt. Gardez la racine du dépôt comme dossier.
+2. Copiez les variables de `backend/.env`, sauf `PORT`. `FRONTEND_URL` est facultatif sans nom de domaine à vous.
+3. Déployez, puis ajoutez l'adresse du site dans les origines autorisées du client Google.
+
+La collecte des pages en JavaScript a besoin d'un navigateur : lancez-la depuis un PC, avec le même `DATABASE_URL`.
+
 ## Rôles
 
 | Action | Propriétaire (`ADMIN_EMAILS`) | Administrateur | Utilisateur |

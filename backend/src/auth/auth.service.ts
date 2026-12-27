@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, HttpExcepti
 import { OAuth2Client } from 'google-auth-library';
 import { randomBytes, randomInt } from 'node:crypto';
 import { Database } from '../rag/database.js';
+import { background } from '../platform.js';
 import { encrypt, fingerprint } from './crypto.js';
 import { MailService } from './mail.service.js';
 import type { MailLang } from './mail-texts.js';
@@ -78,7 +79,7 @@ export class AuthService {
       const send = () => this.mail.sendCode(email, code, purpose === 'change' ? 'change' : known ? 'reset' : 'activate', known?.lang ?? lang);
       if (purpose !== 'reset') return await send();
       // La réponse est la même, et aussi rapide, que l'adresse ait un compte ou non.
-      if (known) void send().catch(() => forget().catch(() => undefined));
+      if (known) background(send().catch(() => forget().catch(() => undefined)));
     } catch (error) {
       await forget();
       throw error;

@@ -1,6 +1,7 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { BAND, LOGO, WELCOME } from './mail-images.js';
+import { background, siteUrl } from '../platform.js';
 import { type CodeKind, codeText, LAYOUT, type MailLang, type Notice, noticeText } from './mail-texts.js';
 
 export interface Mail {
@@ -21,19 +22,17 @@ export interface Mail {
   unsubscribePath?: string;
 }
 
-const site = () => (process.env.FRONTEND_URL ?? 'http://localhost:4200').replace(/\/$/, '');
-
 // Tant que le site n'est pas en ligne, un lien « localhost » ne marche que sur ce PC et envoie le message en spam.
-export const isOnline = () => site().startsWith('https://');
+export const isOnline = () => siteUrl().startsWith('https://');
 const sender = () => process.env.SMTP_FROM ?? process.env.SMTP_USER ?? '';
 const shownButton = (mail: Mail) => (mail.button && (mail.button.url || isOnline()) ? mail.button : undefined);
 const byMail = () => `mailto:${sender()}?subject=Desabonnement`;
-const unsubscribeLink = (mail: Mail) => mail.unsubscribePath && (isOnline() ? site() + mail.unsubscribePath : byMail());
+const unsubscribeLink = (mail: Mail) => mail.unsubscribePath && (isOnline() ? siteUrl() + mail.unsubscribePath : byMail());
 
 const escape = (text: string) =>
   text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-const target = (button: NonNullable<Mail['button']>) => button.url || site() + button.path;
+const target = (button: NonNullable<Mail['button']>) => button.url || siteUrl() + button.path;
 
 export function renderText(mail: Mail): string {
   const layout = LAYOUT[mail.lang ?? 'fr'];
@@ -121,7 +120,7 @@ export class MailService {
       ...(mail.unsubscribePath && {
         headers: isOnline()
           ? {
-              'List-Unsubscribe': `<${site()}${mail.unsubscribePath.replace('/desabonnement', '/api/newsletter/unsubscribe')}>, <${byMail()}>`,
+              'List-Unsubscribe': `<${siteUrl()}${mail.unsubscribePath.replace('/desabonnement', '/api/newsletter/unsubscribe')}>, <${byMail()}>`,
               'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
             }
           : { 'List-Unsubscribe': `<${byMail()}>` },
@@ -181,8 +180,10 @@ export class MailService {
   notify(email: string, kind: Notice, lang: MailLang, name?: string): void {
     if (!this.configured) return;
     const picture = kind === 'welcome' ? { data: Buffer.from(WELCOME, 'base64'), type: 'image/jpeg' } : undefined;
-    this.send(email, { ...noticeText(kind, lang, name), lang, picture }).catch((error: Error) =>
-      this.logger.warn(`Email ${kind} non envoyé : ${error.message}`),
+    background(
+      this.send(email, { ...noticeText(kind, lang, name), lang, picture }).catch((error: Error) =>
+        this.logger.warn(`Email ${kind} non envoyé : ${error.message}`),
+      ),
     );
   }
 }

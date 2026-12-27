@@ -54,7 +54,7 @@ const BROWSERS = [
 // Pages construites par JavaScript : un navigateur sans fenêtre les affiche, puis on lit le résultat.
 async function render(url: string): Promise<string> {
   const browser = process.env.BROWSER_PATH ?? BROWSERS.find((path) => existsSync(path));
-  if (!browser) throw new CollectError('page en JavaScript et aucun navigateur trouvé (BROWSER_PATH)');
+  if (!browser) throw new CollectError('page en JavaScript, à collecter depuis un PC avec Edge ou Chrome (BROWSER_PATH), ou à résumer dans une fiche');
   const { stdout } = await run(
     browser,
     [

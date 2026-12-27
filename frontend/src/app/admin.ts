@@ -78,7 +78,7 @@ export class Admin {
     const file = data.get('pdf') as File | null;
     if (this.mode() === 'text' && !value('text')) return this.say('Saisissez le texte de la fiche.', true);
     if (this.mode() === 'pdf' && !file?.size) return this.say('Choisissez un fichier PDF.', true);
-    if (file && file.size > 8_000_000) return this.say('PDF trop lourd (8 Mo au maximum).', true);
+    if (file && file.size > 3_000_000) return this.say('PDF trop lourd (3 Mo au maximum) : résumez-le dans une fiche.', true);
 
     this.busy.set(true);
     this.say('Lecture et indexation en cours…');

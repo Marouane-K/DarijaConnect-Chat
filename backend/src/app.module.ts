@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AdminController } from './admin/admin.controller.js';
 import { TeamController } from './admin/team.controller.js';
 import { UsersController } from './admin/users.controller.js';
@@ -9,6 +9,7 @@ import { AppService } from './app.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { MailService } from './auth/mail.service.js';
+import { VisitorThrottler } from './platform.js';
 import { ProfileController } from './auth/profile.controller.js';
 import { ContactController } from './contact/contact.controller.js';
 import { ChatController } from './chat/chat.controller.js';
@@ -47,7 +48,7 @@ import { RagService } from './rag/rag.service.js';
     RagService,
     SpeechService,
     TeamController,
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: VisitorThrottler },
   ],
 })
 export class AppModule {}
