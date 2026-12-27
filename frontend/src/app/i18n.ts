@@ -1,10 +1,15 @@
-import { Injectable, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, signal } from '@angular/core';
+import { ARABE } from './arabe';
 import { FROM_SERVER, TEXTS, type Key } from './texts';
 
-export type Locale = 'fr' | 'ar' | 'en';
+// « ar » est la darija en lettres arabes, « msa » l'arabe standard.
+export type Locale = 'fr' | 'ar' | 'en' | 'msa';
+// Le serveur et les emails n'ont qu'une langue arabe.
+export type ServerLang = Exclude<Locale, 'msa'>;
 export const LOCALES: { id: Locale; label: string }[] = [
-  { id: 'fr', label: 'Français' },
   { id: 'ar', label: 'الدارجة' },
+  { id: 'msa', label: 'العربية' },
+  { id: 'fr', label: 'Français' },
   { id: 'en', label: 'English' },
 ];
 
@@ -24,33 +29,45 @@ export function remember(key: string, value: string): void {
   }
 }
 
-function first(): Locale {
-  const wanted = recall('langue') ?? globalThis.navigator?.language?.slice(0, 2);
-  return wanted === 'ar' || wanted === 'en' ? wanted : 'fr';
+function chosen(): Locale | undefined {
+  const saved = recall('langue');
+  return LOCALES.find((l) => l.id === saved)?.id;
 }
 
 @Injectable({ providedIn: 'root' })
 export class I18n {
-  readonly locale = signal<Locale>(first());
+  readonly locale = signal<Locale>(chosen() ?? 'ar');
+  readonly serverLang = computed<ServerLang>(() => {
+    const locale = this.locale();
+    return locale === 'msa' ? 'ar' : locale;
+  });
+  // Tant que la personne n'a rien choisi, on lui demande sa langue.
+  readonly undecided = signal(!chosen());
 
   constructor() {
     effect(() => {
       const locale = this.locale();
-      document.documentElement.lang = locale === 'ar' ? 'ar-MA' : locale;
-      document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = { ar: 'ar-MA', msa: 'ar', fr: 'fr', en: 'en' }[locale];
+      document.documentElement.dir = this.serverLang() === 'ar' ? 'rtl' : 'ltr';
     });
   }
 
   use(locale: Locale): void {
     this.locale.set(locale);
     remember('langue', locale);
+    this.undecided.set(false);
   }
 
-  readonly pick = <T>(fr: T, ar: T, en: T): T => ({ fr, ar, en })[this.locale()];
+  // Fenêtre fermée sans choisir : on garde la langue affichée.
+  settle(): void {
+    if (this.undecided()) this.use(this.locale());
+  }
+
+  readonly pick = <T>(fr: T, ar: T, en: T, msa: T = ar): T => ({ fr, ar, en, msa })[this.locale()];
 
   readonly t = (key: Key, value?: string): string => {
     const [fr, ar, en] = TEXTS[key];
-    const text = this.pick<string>(fr, ar, en);
+    const text = this.pick<string>(fr, ar, en, ARABE[key]);
     return value === undefined ? text : text.replace('{}', () => value);
   };
 

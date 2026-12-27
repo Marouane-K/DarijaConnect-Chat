@@ -4,7 +4,7 @@ import { Conversation } from './conversation';
 import { I18n, recall, remember } from './i18n';
 import type { Pose } from './stork';
 import type { Line } from './texts';
-import { type IconName, isIcon } from './ui';
+import { isService, type ServiceId } from './ui';
 import { type Script, VoiceService } from './voice.service';
 
 export type Phase = 'listening' | 'thinking' | 'speaking' | 'paused';
@@ -35,7 +35,7 @@ export class Guide {
   readonly waving = signal(false);
   // Perchoir occupé, et service présenté par l'accueil.
   readonly place = signal('');
-  readonly example = signal<IconName | ''>('');
+  readonly example = signal<ServiceId | ''>('');
 
   readonly talking = signal(false);
   readonly phase = signal<Phase>('paused');
@@ -55,10 +55,10 @@ export class Guide {
     return this.paper() ? 'show' : 'idle';
   });
   // Document tenu dans l'aile : celui de l'exemple sur l'accueil, sinon celui de la dernière réponse.
-  readonly paper = computed<IconName | ''>(() => {
+  readonly paper = computed<ServiceId | ''>(() => {
     if (this.place() === 'hero') return this.example();
     const topic = this.conversation.topic();
-    return this.conversation.messages().length && isIcon(topic) ? topic : '';
+    return this.conversation.messages().length && isService(topic) ? topic : '';
   });
 
   private readonly told = new Set<Line>();
@@ -70,7 +70,10 @@ export class Guide {
     // Une réponse à une question écrite est lue seulement si la personne a activé la voix.
     effect(() => {
       const answer = this.conversation.latest();
-      if (answer && !answer.aloud && untracked(this.sound) && !untracked(this.hidden)) void this.voice.read(answer.text);
+      // Hors suivi : la lecture change elle-même des signaux, et relancerait cet effet sans fin.
+      untracked(() => {
+        if (answer && !answer.aloud && this.sound() && !this.hidden()) void this.voice.read(answer.text);
+      });
     });
   }
 

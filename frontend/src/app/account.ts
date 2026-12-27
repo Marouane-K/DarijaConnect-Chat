@@ -3,7 +3,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Conversation } from './conversation';
-import { I18n, LOCALES, type Locale } from './i18n';
+import { I18n, LOCALES, type ServerLang } from './i18n';
 import { PasswordField } from './password';
 import { Session } from './session';
 import { Sign, type SignMode } from './sign';
@@ -134,7 +134,7 @@ export class Account {
   private readonly conversation = inject(Conversation);
   protected readonly t = this.i18n.t;
   protected readonly session = inject(Session);
-  protected readonly locales = LOCALES;
+  protected readonly locales = LOCALES.filter((l) => l.id !== 'msa'); // langues des emails
   protected readonly start: SignMode = inject(ActivatedRoute, { optional: true })?.snapshot?.data['sign'] ?? 'signin';
   private readonly task = new Task(this.i18n);
   protected readonly busy = this.task.busy;
@@ -155,14 +155,14 @@ export class Account {
 
   askPassword = (email: string) =>
     this.run(async () => {
-      await this.session.requestCode(email, 'reset', this.i18n.locale());
+      await this.session.requestCode(email, 'reset', this.i18n.serverLang());
       this.codeSent.set(true);
     });
 
   createPassword = (email: string, form: HTMLFormElement) =>
     this.run(async () => {
       const data = new FormData(form);
-      await this.session.setPassword({ email, code: String(data.get('code')).trim(), password: String(data.get('password')), lang: this.i18n.locale() });
+      await this.session.setPassword({ email, code: String(data.get('code')).trim(), password: String(data.get('password')), lang: this.i18n.serverLang() });
       this.codeSent.set(false);
       this.task.say(this.t('passwordSaved'));
     });
@@ -175,7 +175,7 @@ export class Account {
       this.task.say(this.t('passwordSaved'));
     });
 
-  changeLang = (lang: Locale) =>
+  changeLang = (lang: ServerLang) =>
     this.run(async () => {
       await this.session.changeLang(lang);
       this.task.say(this.t('saved'));

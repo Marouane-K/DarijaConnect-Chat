@@ -47,8 +47,8 @@
           <div class="empty-perch" data-perch="fixed"></div>
           <h1>{{ t('chatHello') }}</h1>
           <p>{{ t('chatIntro') }}</p>
-          @for (example of examples; track example) {
-            <button type="button" dir="auto" (click)="send(example)">{{ example }}</button>
+          @for (example of examples; track example.text) {
+            <button type="button" (click)="send(example.text)"><img [src]="example.image" alt="" width="40" height="40" /> <span dir="auto">{{ example.text }}</span></button>
           }
         </div>
       </app-thread>

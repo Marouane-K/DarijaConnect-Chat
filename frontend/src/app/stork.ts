@@ -38,7 +38,7 @@ export interface Mood {
   direction: number; // vers où elle vole ou montre : -1 à gauche, 1 à droite
   look: { x: number; y: number }; // regard, de -1 à 1
   level: number; // force de la voix, de 0 à 1
-  paper?: { icon: string; color: string }; // document tenu, dessiné avec l'icône du service
+  paper?: { image: string; color: string }; // document tenu, avec le dessin du service
   still?: boolean; // mouvements réduits
 }
 
@@ -298,8 +298,8 @@ export function createStork(canvas: HTMLCanvasElement): Stork {
       paper.visible = now.paper > 0.03;
       paper.scale.setScalar(Math.max(0.01, now.paper));
       paper.rotation.set(-0.12, 0.05 - yaw + Math.sin(t * 1.4) * 0.12 * calm, 0.1);
-      if (mood.paper && shown !== mood.paper.icon) {
-        shown = mood.paper.icon;
+      if (mood.paper && shown !== mood.paper.image) {
+        shown = mood.paper.image;
         cover.map?.dispose();
         cover.map = drawPaper(mood.paper);
         cover.needsUpdate = true;
@@ -329,8 +329,8 @@ function star(outer: number, inner: number): Shape {
   return shape;
 }
 
-// Couverture simple avec l'icône du service. Volontairement différente d'un vrai document officiel.
-function drawPaper({ icon, color }: { icon: string; color: string }): CanvasTexture {
+// Couverture simple avec le dessin du service. Volontairement différente d'un vrai document officiel.
+function drawPaper({ image, color }: { image: string; color: string }): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 288;
   canvas.height = 376;
@@ -347,13 +347,15 @@ function drawPaper({ icon, color }: { icon: string; color: string }): CanvasText
     c.lineTo(y === 288 ? 214 : 176, y);
     c.stroke();
   }
-  c.translate(48, 60);
-  c.scale(8, 8);
-  c.lineWidth = 1.5;
-  c.lineCap = c.lineJoin = 'round';
-  c.strokeStyle = '#fffaf0';
-  c.stroke(new Path2D(icon));
+  c.fillStyle = '#fff4dc';
+  c.fillRect(38, 40, 212, 224);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  const picture = new Image();
+  picture.onload = () => {
+    c.drawImage(picture, 46, 54, 196, 196);
+    texture.needsUpdate = true;
+  };
+  picture.src = image;
   return texture;
 }

@@ -1,4 +1,4 @@
-// Textes de l'interface : [français, darija, anglais]. « {} » est remplacé par une valeur.
+// Textes de l'interface : [français, darija, anglais] ; l'arabe standard est dans arabe.ts. « {} » est remplacé par une valeur.
 export const TEXTS = {
   // Navigation
   mainNav: ['Navigation principale', 'القائمة الرئيسية', 'Main navigation'],
@@ -51,7 +51,6 @@ export const TEXTS = {
     'ختار خدمة: الشات كيتفتح بمثال ديال سؤال. إلا مازال ما عندناش الصفحة الرسمية، كيقولها ليك وكيصيفطك للموقع الصحيح.',
     'Pick a service and the chat opens with a sample question. When we don’t have the official page yet, it says so and sends you to the right website.',
   ],
-  enter: ['Entrer', 'دخل', 'Enter'],
   howTo: ['Comment faire pour : {} ?', 'كيفاش ندير ل: {}؟', 'How do I deal with: {}?'],
   noServices: ['La liste des services ne s’affiche pas. Vous pouvez quand même', 'لائحة الخدمات ما بغاتش تبان. تقدر', 'The list of services is not showing. You can still'],
   voiceTitle: ['Parlez, Bellarj vous répond', 'هضر، وبلارج يجاوبك', 'Speak, and Bellarj answers'],
@@ -67,6 +66,11 @@ export const TEXTS = {
     'With an account, your history is encrypted and only you can see it in the app. An ID number typed by mistake is hidden before sending.',
   ],
   privateLink: ['Lire ce que nous gardons, et ce que nous ne gardons pas', 'شوف شنو كنحتافظو بيه وشنو لا', 'Read what we keep, and what we don’t'],
+
+  // Première visite
+  hello: ['Bienvenue !', 'مرحبا بيك!', 'Welcome!'],
+  whichTongue: ['Dans quelle langue voulez-vous utiliser le site ?', 'بأشمن لغة بغيتي الموقع؟', 'Which language would you like to use?'],
+  changeLater: ['Vous pourrez la changer en haut de la page.', 'تقدر تبدلها فوقما بغيتي من الفوق ديال الصفحة.', 'You can change it at the top of the page.'],
 
   // Mascotte
   bellarj: ['Bellarj', 'بلارج', 'Bellarj'],

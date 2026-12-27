@@ -96,7 +96,7 @@ describe('Compte', () => {
   it('inscrit avec un mot de passe, puis vérifie l’adresse par un code', async () => {
     const { fixture, http, el } = await setup(Account);
     await press(fixture, el, 'Créer un compte');
-    expect(el.querySelectorAll('.choice input')).toHaveLength(3);
+    expect(el.querySelectorAll('.choice input')).toHaveLength(4);
 
     fill(el, { name: 'Sara', email: 'a@b.ma', password: 'cigogne-verte' });
     const ask = http.expectOne('/api/auth/code');

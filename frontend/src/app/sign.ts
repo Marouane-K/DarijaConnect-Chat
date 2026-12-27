@@ -135,7 +135,7 @@ export class Sign implements OnInit {
 
   private ask() {
     const signup = this.mode() === 'signup';
-    return this.session.requestCode(this.pending['email'], signup ? 'signup' : 'reset', this.i18n.locale(), signup ? this.pending['password'] : undefined);
+    return this.session.requestCode(this.pending['email'], signup ? 'signup' : 'reset', this.i18n.serverLang(), signup ? this.pending['password'] : undefined);
   }
 
   confirm = (form: HTMLFormElement) =>
@@ -145,7 +145,7 @@ export class Sign implements OnInit {
         email,
         password,
         code: values(form)['code'].trim(),
-        lang: this.i18n.locale(),
+        lang: this.i18n.serverLang(),
         ...(name?.trim() && { name: name.trim() }),
         ...(newsletter && { newsletter: true }),
       });
@@ -159,13 +159,13 @@ export class Sign implements OnInit {
   }
 
   protected toGoogle(clientId: string): void {
-    location.assign(googleUrl(clientId, this.i18n.locale()));
+    location.assign(googleUrl(clientId, this.i18n.serverLang()));
   }
 
   // Retour de la page de Google.
   private async fromGoogle(): Promise<void> {
     const answer = googleAnswer();
-    if (answer) await this.task.run(async () => this.enter(await this.session.google(answer.credential, answer.nonce, this.i18n.locale())));
+    if (answer) await this.task.run(async () => this.enter(await this.session.google(answer.credential, answer.nonce, this.i18n.serverLang())));
     else if (answer === null) this.task.message.set(this.t('googleFailed'));
   }
 }

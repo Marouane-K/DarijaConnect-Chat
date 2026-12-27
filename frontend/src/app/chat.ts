@@ -6,7 +6,7 @@ import { I18n } from './i18n';
 import { Session } from './session';
 import { TalkBar } from './talk-bar';
 import { type Model, Models, Thread } from './thread';
-import { Brand, Icon, Prefs } from './ui';
+import { Brand, drawing, Icon, Prefs } from './ui';
 import { type Script, VoiceService } from './voice.service';
 
 const LEVELS = [
@@ -28,9 +28,9 @@ export class Chat implements OnDestroy {
   protected readonly conversation = inject(Conversation);
   protected readonly t = inject(I18n).t;
   protected readonly examples = [
-    'شنو خاصني باش نصاوب البطاقة الوطنية أول مرة؟',
-    'chhal taman dyal carte navette casablanca rabat ?',
-    'Comment renouveler mon permis de conduire ?',
+    { image: drawing('cin'), text: 'شنو خاصني باش نصاوب البطاقة الوطنية أول مرة؟' },
+    { image: drawing('transport'), text: 'chhal taman dyal carte navette casablanca rabat ?' },
+    { image: drawing('permis_vehicule'), text: 'Comment renouveler mon permis de conduire ?' },
   ];
   protected readonly menu = signal(false);
   protected readonly tuning = signal(false); // réglages repliés sur téléphone

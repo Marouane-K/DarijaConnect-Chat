@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { I18n, type Locale, recall } from './i18n';
+import { I18n, type ServerLang, recall } from './i18n';
 
 export interface User {
   email: string;
   admin: boolean;
   owner?: boolean; // seul à pouvoir nommer des administrateurs
   newsletter?: boolean;
-  lang?: Locale; // langue des emails
+  lang?: ServerLang; // langue des emails
   hasPassword?: boolean;
 }
 
@@ -37,7 +37,7 @@ export class Session {
     return this.user();
   }
 
-  requestCode(email: string, purpose: 'signup' | 'reset', lang: Locale, password?: string) {
+  requestCode(email: string, purpose: 'signup' | 'reset', lang: ServerLang, password?: string) {
     return firstValueFrom(this.http.post('/api/auth/code', { email, purpose, lang, password }));
   }
 
@@ -45,11 +45,11 @@ export class Session {
     return this.enter('login', { email, password });
   }
 
-  setPassword(body: { email: string; code: string; password: string; lang: Locale; name?: string; newsletter?: boolean }) {
+  setPassword(body: { email: string; code: string; password: string; lang: ServerLang; name?: string; newsletter?: boolean }) {
     return this.enter('password', body);
   }
 
-  google(credential: string, nonce: string, lang: Locale) {
+  google(credential: string, nonce: string, lang: ServerLang) {
     return this.enter('google', { credential, nonce, lang });
   }
 
@@ -63,7 +63,7 @@ export class Session {
     await firstValueFrom(this.http.put('/api/auth/password', { current, password }));
   }
 
-  async changeLang(lang: Locale) {
+  async changeLang(lang: ServerLang) {
     await firstValueFrom(this.http.put('/api/auth/lang', { lang }));
     return (this.ready = this.refresh());
   }

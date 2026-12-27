@@ -6,7 +6,7 @@ import { retry } from 'rxjs';
 import { Contact } from './contact';
 import { Guide } from './guide';
 import { I18n } from './i18n';
-import { Footer, Icon, type IconName, isIcon, Topbar } from './ui';
+import { drawing, Footer, Icon, isService, type ServiceId, Topbar } from './ui';
 import { VoiceService } from './voice.service';
 
 interface Service {
@@ -17,7 +17,7 @@ interface Service {
 }
 
 // Exemples tirés des pages officielles du corpus, dans les langues qu'on peut utiliser. À revoir si un prix change.
-const EXAMPLES: { icon: IconName; question: string; answer: string; source: string }[] = [
+const EXAMPLES: { icon: ServiceId; question: string; answer: string; source: string }[] = [
   {
     icon: 'passeport',
     question: 'شحال كياخد الباسبور باش يوجد؟',
@@ -34,7 +34,15 @@ const EXAMPLES: { icon: IconName; question: string; answer: string; source: stri
   { icon: 'permis_vehicule', question: 'Where can I renew my driving licence?', answer: 'At an Al Barid Bank or Barid Cash branch near you.', source: 'khadamatnarsa.ma' },
   { icon: 'autoroute', question: 'fin nchri Pass Jawaz ?', answer: 'F les gares de péage w les aires de service dyal l’autoroute.', source: 'adm.co.ma' },
 ];
-const POPULAR: IconName[] = ['passeport', 'cin', 'transport', 'permis_vehicule', 'cnss', 'etat_civil'];
+const POPULAR: ServiceId[] = ['passeport', 'cin', 'transport', 'permis_vehicule', 'cnss', 'etat_civil'];
+// Noms en arabe standard, quand celui du catalogue est en darija.
+const STANDARD: Partial<Record<ServiceId, string>> = {
+  impots: 'الضرائب والضريبة على السيارات',
+  permis_vehicule: 'رخصة السياقة والبطاقة الرمادية',
+  emploi: 'التشغيل والمباريات',
+  eau_electricite: 'الماء والكهرباء',
+  douane: 'الجمارك',
+};
 const EVERY_MS = 6_500;
 
 @Component({
@@ -54,7 +62,7 @@ const EVERY_MS = 6_500;
             </form>
             <ul class="chips" [attr.aria-label]="t('popular')">
               @for (service of popular(); track service.id) {
-                <li><button type="button" (click)="askAbout(service)"><app-icon [name]="service.icon" /> {{ name(service) }}</button></li>
+                <li><button type="button" (click)="askAbout(service)"><img [src]="drawing(service.icon)" alt="" width="34" height="34" /> {{ name(service) }}</button></li>
               }
               <li><a routerLink="/" fragment="services">{{ t('allServices') }}</a></li>
             </ul>
@@ -83,7 +91,7 @@ const EVERY_MS = 6_500;
         <div class="medina" aria-hidden="true"></div>
       </section>
 
-      <section id="services" class="block">
+      <section id="services" class="street"><div class="block">
         <div class="with-perch">
           <div>
             <h2>{{ t('whichDoor') }}</h2>
@@ -96,19 +104,19 @@ const EVERY_MS = 6_500;
             <li>
               <button type="button" (click)="askAbout(service)">
                 <span class="gate" aria-hidden="true">
-                  <span class="light">{{ t('enter') }}</span>
+                  <span class="room"><img [src]="drawing(service.icon)" alt="" loading="lazy" width="96" height="96" /></span>
                   <span class="leaf"></span><span class="leaf right"></span>
-                  <span class="medal"><app-icon [name]="service.icon" /></span>
+                  <span class="medal"><img [src]="drawing(service.icon)" alt="" loading="lazy" width="48" height="48" /></span>
                 </span>
                 <strong>{{ name(service) }}</strong>
-                @if (i18n.locale() !== 'ar') { <span class="ar" lang="ar" dir="rtl">{{ service.nameAr }}</span> }
+                @if (i18n.serverLang() !== 'ar') { <span class="ar" lang="ar" dir="rtl">{{ service.nameAr }}</span> }
               </button>
             </li>
           } @empty {
             <li class="none">{{ t('noServices') }} <a routerLink="/chat">{{ t('openChat') }}</a>.</li>
           }
         </ul>
-      </section>
+      </div></section>
 
       <section class="band" id="voix">
         <div class="block two">
@@ -147,9 +155,10 @@ export class Home implements OnDestroy {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly paused = signal(!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  protected readonly drawing = drawing;
   protected hover = false;
   protected readonly example = computed(() => EXAMPLES[this.index() % EXAMPLES.length]);
-  protected readonly services = signal<(Service & { icon: IconName })[]>([]);
+  protected readonly services = signal<(Service & { icon: ServiceId })[]>([]);
   protected readonly popular = computed(() => POPULAR.flatMap((id) => this.services().filter((s) => s.id === id)));
   private readonly questions: Record<string, string | undefined> = {
     cin: 'شنو خاصني باش نجدد البطاقة الوطنية؟',
@@ -164,7 +173,7 @@ export class Home implements OnDestroy {
       // Le serveur peut être en train de se réveiller : on réessaie pendant une minute.
       .pipe(retry({ count: 20, delay: 3_000 }), takeUntilDestroyed())
       .subscribe({
-        next: (r) => this.services.set([...r.covered, ...r.orientation].map((s) => ({ ...s, icon: isIcon(s.id) ? s.id : 'etat_civil' }))),
+        next: (r) => this.services.set([...r.covered, ...r.orientation].map((s) => ({ ...s, icon: isService(s.id) ? s.id : 'etat_civil' }))),
         error: () => undefined,
       });
     // Bellarj tient le document dont parle l'exemple affiché.
@@ -178,12 +187,12 @@ export class Home implements OnDestroy {
   }
 
   protected name(service: Service): string {
-    return this.i18n.pick(service.nameFr, service.nameAr, service.nameEn);
+    return this.i18n.pick(service.nameFr, service.nameAr, service.nameEn, STANDARD[service.id as ServiceId] ?? service.nameAr);
   }
 
-  // En anglais, la question type est posée en anglais ; sinon en darija si nous en avons une.
+  // La question type est en darija si nous en avons une, sauf en anglais et en arabe standard.
   protected askAbout(service: Service): void {
-    const ready = this.i18n.locale() === 'en' ? undefined : this.questions[service.id];
+    const ready = ['en', 'msa'].includes(this.i18n.locale()) ? undefined : this.questions[service.id];
     this.ask(ready ?? this.t('howTo', this.name(service)));
   }
 

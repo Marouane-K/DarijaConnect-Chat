@@ -89,7 +89,7 @@ export class Conversation {
         .post<ChatResponse>('/api/chat', {
           message: text,
           history,
-          lang: this.i18n.locale(),
+          lang: this.i18n.serverLang(),
           model: this.model() || undefined,
           voice: aloud || undefined,
           conversationId: this.id(),

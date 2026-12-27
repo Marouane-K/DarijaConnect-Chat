@@ -9,7 +9,7 @@ import type { Stork } from './stork';
 import { TalkBar } from './talk-bar';
 import { Thread } from './thread';
 import type { Line } from './texts';
-import { Icon, iconPath } from './ui';
+import { drawing, Icon } from './ui';
 
 interface Box {
   x: number;
@@ -107,8 +107,8 @@ export class Mascot implements OnDestroy {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   private readonly paper = computed(() => {
-    const icon = this.guide.paper();
-    return icon ? { icon: iconPath(icon), color: PAPERS[icon.length % PAPERS.length] } : undefined;
+    const service = this.guide.paper();
+    return service ? { image: drawing(service), color: PAPERS[service.length % PAPERS.length] } : undefined;
   });
 
   private stork?: Stork;

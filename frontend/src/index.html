@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ar-MA" dir="rtl">
 <head>
   <meta charset="utf-8">
   <title>DarijaConnect</title>
@@ -19,7 +19,7 @@
     try {
       var root = document.documentElement, theme = localStorage.getItem('dc_theme');
       root.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      if ((localStorage.getItem('dc_langue') || navigator.language.slice(0, 2)) === 'ar') root.dir = 'rtl';
+      if (/^(fr|en)$/.test(localStorage.getItem('dc_langue'))) root.dir = 'ltr';
     } catch (e) {}
   </script>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
