@@ -1,5 +1,39 @@
+import { vi } from 'vitest';
+import type { Database } from './database.js';
+import { RagService } from './rag.service.js';
 import { canCollect } from './robots.js';
 import { chunk, extractHtml } from './text.js';
+
+describe('RagService', () => {
+  const passages = [{ content: '75 DH' }];
+  const answer = () => new Response(JSON.stringify({ embeddings: [{ values: [1] }] }));
+
+  function setup() {
+    vi.stubEnv('DATABASE_URL', 'postgres://test');
+    const fetch = vi.fn(async () => answer());
+    vi.stubGlobal('fetch', fetch);
+    return { fetch, rag: new RagService({ query: vi.fn().mockResolvedValue(passages) } as unknown as Database) };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('refait la recherche une fois après une panne passagère', async () => {
+    const { fetch, rag } = setup();
+    fetch.mockRejectedValueOnce(new Error('délai dépassé'));
+    await expect(rag.search('timbre CNIE')).resolves.toEqual(passages);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('continue sans source si la panne dure', async () => {
+    const { fetch, rag } = setup();
+    fetch.mockRejectedValue(new Error('délai dépassé'));
+    await expect(rag.search('timbre CNIE')).resolves.toEqual([]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('canCollect', () => {
   it('autorise sans règle, y compris quand le site renvoie une page HTML', () => {
