@@ -45,6 +45,11 @@ CREATE TABLE IF NOT EXISTS admins (
   email text PRIMARY KEY,
   added_at timestamptz NOT NULL DEFAULT now()
 );
+-- Personnes sans compte qui ne veulent plus de messages : une empreinte, jamais l'adresse.
+CREATE TABLE IF NOT EXISTS mail_refusals (
+  id uuid PRIMARY KEY,
+  refused_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS login_codes (
   email text PRIMARY KEY,
   code_hash text NOT NULL,

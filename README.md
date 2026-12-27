@@ -85,10 +85,12 @@ changement d'adresse. Le mot de passe est gardé sous forme d'empreinte (scrypt)
 bloquée 15 minutes. Le propriétaire et les administrateurs changent leur mot de passe dans « Mon compte ».
 
 Emails envoyés : code d'activation, bienvenue (Bellarj se présente), alerte de connexion depuis un nouveau navigateur,
-mot de passe changé, suppression du compte, et nouvelles (seulement aux personnes qui les demandent, depuis la page d'administration).
+mot de passe changé, suppression du compte, et nouvelles (depuis la page d'administration).
 
 Nouvelles : trois modèles prêts, en trois langues, dans `frontend/src/app/letters.ts` (images dans `frontend/public/modeles/`).
-Chaque abonné reçoit la version de la langue de son compte ; on peut aussi écrire à un seul abonné.
+Chaque abonné reçoit la version de la langue de son compte ; on peut aussi écrire à un seul abonné,
+ou à 20 adresses sans compte au maximum, pour les inviter. Leur adresse n'est pas gardée ; un refus l'est, sous forme d'empreinte
+(`mail_refusals`). Un compte qui n'a pas demandé les nouvelles n'en reçoit jamais.
 
 **Éviter les spams.** Tant que `FRONTEND_URL` n'est pas une adresse `https://`, les emails partent sans lien vers le site.
 Une adresse `@gmail.com` toute neuve a peu de réputation : pour un vrai site, prenez un nom de domaine et un service

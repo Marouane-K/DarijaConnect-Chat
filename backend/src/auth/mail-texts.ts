@@ -15,10 +15,10 @@ export interface MailText {
 export type CodeKind = 'activate' | 'reset' | 'change';
 export type Notice = 'welcome' | 'security' | 'password' | 'moved' | 'deleted' | 'removed';
 
-export const LAYOUT: Record<MailLang, { legal: string; place: string; sign: string; unsubscribe: string }> = {
-  fr: { sign: 'À bientôt,<br><b>Bellarj</b>, la cigogne de DarijaConnect', place: 'DarijaConnect, Rabat, Maroc', legal: 'Prototype académique, sans lien avec une administration.', unsubscribe: 'Se désabonner des nouvelles' },
-  ar: { sign: 'نتلاقاو قريب،<br><b>بلارج</b> ديال DarijaConnect', place: 'DarijaConnect، الرباط، المغرب', legal: 'نموذج أكاديمي، ما عندو علاقة بحتى إدارة.', unsubscribe: 'حبس الاشتراك فالجديد' },
-  en: { sign: 'See you soon,<br><b>Bellarj</b>, the DarijaConnect stork', place: 'DarijaConnect, Rabat, Morocco', legal: 'Student prototype, not linked to any public authority.', unsubscribe: 'Unsubscribe from updates' },
+export const LAYOUT: Record<MailLang, { legal: string; place: string; sign: string; unsubscribe: string; join: string; guest: string; refuse: string }> = {
+  fr: { sign: 'À bientôt,<br><b>Bellarj</b>, la cigogne de DarijaConnect', place: 'DarijaConnect, Rabat, Maroc', legal: 'Prototype académique, sans lien avec une administration.', unsubscribe: 'Se désabonner des nouvelles', join: 'Pas encore de compte ? Créez-le gratuitement', guest: 'L’équipe de DarijaConnect vous a écrit une invitation. Votre adresse n’est pas gardée dans notre base.', refuse: 'Ne plus recevoir ces messages' },
+  ar: { sign: 'نتلاقاو قريب،<br><b>بلارج</b> ديال DarijaConnect', place: 'DarijaConnect، الرباط، المغرب', legal: 'نموذج أكاديمي، ما عندو علاقة بحتى إدارة.', unsubscribe: 'حبس الاشتراك فالجديد', join: 'مازال ما عندك حساب؟ صاوبو فابور', guest: 'الفريق ديال DarijaConnect صيفط ليك هاد الدعوة. الإيميل ديالك ما كيتسجلش فقاعدة البيانات ديالنا.', refuse: 'ما بقيتش باغي نتوصل بهاد الميساجات' },
+  en: { sign: 'See you soon,<br><b>Bellarj</b>, the DarijaConnect stork', place: 'DarijaConnect, Rabat, Morocco', legal: 'Student prototype, not linked to any public authority.', unsubscribe: 'Unsubscribe from updates', join: 'No account yet? Create one for free', guest: 'The DarijaConnect team wrote to invite you. Your address is not kept in our database.', refuse: 'Stop receiving these messages' },
 };
 
 const CODE_END: Record<MailLang, string[]> = {

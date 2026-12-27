@@ -25,6 +25,8 @@ export interface Mail {
   button?: { label: string; path: string; url?: string };
   replyTo?: string;
   unsubscribePath?: string;
+  // Personne sans compte : on lui propose d'en créer un et on dit pourquoi elle reçoit ce message.
+  guest?: boolean;
 }
 
 // Tant que le site n'est pas en ligne, un lien « localhost » ne marche que sur ce PC et envoie le message en spam.
@@ -50,8 +52,10 @@ export function renderText(mail: Mail): string {
     ...(mail.steps ? [mail.steps.map((step, i) => `${i + 1}. ${step}`).join('\n')] : []),
     ...(mail.after ?? []),
     ...(button ? [`${button.label} : ${target(button)}`] : []),
+    ...(mail.guest && isOnline() ? [`${layout.join} : ${siteUrl()}/inscription`] : []),
     `--\n${layout.place}\n${layout.legal}`,
-    ...(mail.unsubscribePath ? [`${layout.unsubscribe} : ${unsubscribeLink(mail)}`] : []),
+    ...(mail.guest ? [layout.guest] : []),
+    ...(mail.unsubscribePath ? [`${mail.guest ? layout.refuse : layout.unsubscribe} : ${unsubscribeLink(mail)}`] : []),
   ].join('\n\n');
 }
 
@@ -95,10 +99,11 @@ ${(mail.list ?? []).map((item) => `<p dir="auto" style="margin:0 0 8px;padding:1
 ${mail.steps?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="margin:4px 0 4px;font-size:16px">${mail.steps.map(step).join('')}</table>` : ''}
 ${mail.after?.length ? `<div style="height:12px"></div>${mail.after.map(p).join('\n')}` : ''}
 ${button ? `<p style="margin:22px 0 10px;text-align:center"><a href="${escape(target(button))}" style="background:#0d5c46;color:#ffffff;padding:15px 30px;text-decoration:none;border:4px double #f2c46d;display:inline-block;font-weight:bold">${escape(button.label)}</a></p>` : ''}
+${mail.guest && isOnline() ? `<p dir="${dir}" style="margin:0 0 6px;text-align:center"><a href="${siteUrl()}/inscription" style="color:#0d5c46;font-weight:bold">${escape(layout.join)}</a></p>` : ''}
 ${mail.scene ? `<p dir="${dir}" style="margin:22px 0 0;line-height:1.6;color:#4d5f58">${layout.sign}</p>` : ''}
 </td></tr>
-<tr><td align="center" style="padding:18px 24px;font-size:12px;line-height:1.7;color:#3f5049;background:#fbf3e2;border-top:3px double #c98a1b" dir="${dir}">${layout.place}<br>${layout.legal}
-${mail.unsubscribePath ? `<br><a href="${escape(unsubscribeLink(mail)!)}" style="color:#3f5049">${layout.unsubscribe}</a>` : ''}</td></tr>
+<tr><td align="center" style="padding:18px 24px;font-size:12px;line-height:1.7;color:#3f5049;background:#fbf3e2;border-top:3px double #c98a1b" dir="${dir}">${layout.place}<br>${layout.legal}${mail.guest ? `<br>${layout.guest}` : ''}
+${mail.unsubscribePath ? `<br><a href="${escape(unsubscribeLink(mail)!)}" style="color:#3f5049">${mail.guest ? layout.refuse : layout.unsubscribe}</a>` : ''}</td></tr>
 </table></td></tr></table></body></html>`;
   if (!preview) return html;
   return pictures(mail).reduce((all, { cid, type, data }) => all.replaceAll(`cid:${cid}`, `data:${type};base64,${data.toString('base64')}`), html);

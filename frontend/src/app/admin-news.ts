@@ -6,6 +6,7 @@ import { type Draft, type Lang, LANGS, type Letter, LETTERS } from './letters';
 interface Status {
   subscribers: { email: string; lang: Lang }[];
   max: number;
+  maxGuests: number;
   configured: boolean;
   online: boolean;
 }
@@ -19,7 +20,7 @@ const ready = (d: Draft) => d.subject.trim().length >= 3 && d.text.trim().length
   template: `
     <h2>Écrire aux abonnés</h2>
     @if (status(); as s) {
-      <p>{{ s.subscribers.length }} abonné(s), {{ s.max }} au maximum par envoi. Seules les personnes qui ont coché « Recevoir les nouveautés » reçoivent ces messages, chacune dans la langue de son compte.</p>
+      <p>{{ s.subscribers.length }} abonné(s), {{ s.max }} au maximum par envoi. Chaque abonné reçoit le message dans la langue de son compte. Vous pouvez aussi écrire à des personnes sans compte, pour les inviter.</p>
       @if (!s.configured) {
         <p class="alert">L’envoi d’emails n’est pas configuré : renseignez SMTP_USER et SMTP_PASS sur le serveur.</p>
       }
@@ -72,14 +73,21 @@ const ready = (d: Draft) => d.subject.trim().length >= 3 && d.text.trim().length
         </div>
         <h3>3. Envoyez</h3>
         <label>Destinataire
-          <select #to>
+          <select name="to" (change)="choose($event)">
             <option value="all">Tous les abonnés ({{ status()?.subscribers?.length ?? 0 }})</option>
+            <option value="guests">Personnes sans compte (adresses à écrire)</option>
             @for (person of status()?.subscribers; track person.email) {
               <option [value]="person.email">{{ person.email }} ({{ label(person.lang) }})</option>
             }
           </select>
         </label>
-        <button type="button" class="btn" [disabled]="busy() || !status()?.configured || !status()?.subscribers?.length" (click)="send(form, to.value)">Envoyer</button>
+        @if (to() === 'guests') {
+          <label>Adresses email, {{ status()?.maxGuests }} au maximum (séparées par une virgule ou une ligne)
+            <textarea name="emails" rows="3" dir="ltr" placeholder="ami@exemple.com, cousine@exemple.com"></textarea>
+          </label>
+          <p>Le message part en <b>{{ label(lang()) }}</b>, la langue ouverte à l’étape 2, avec un lien pour créer un compte et un lien pour refuser. Écrivez seulement à des personnes que vous connaissez : trop de messages non demandés envoient tous nos emails en spam.</p>
+        }
+        <button type="button" class="btn" [disabled]="busy() || !status()?.configured || (to() !== 'guests' && !status()?.subscribers?.length)" (click)="send(form, to())">Envoyer</button>
         @if (message()) {
           <p class="alert" [class.ok]="!failed()" role="status">{{ message() }}</p>
         }
@@ -102,6 +110,7 @@ export class AdminNews {
   protected readonly lang = signal<Lang>('fr');
   protected readonly draft = computed(() => this.drafts()[this.lang()]);
   protected readonly chosen = signal('');
+  protected readonly to = signal('all');
   protected readonly busy = signal(false);
   protected readonly message = signal('');
   protected readonly failed = signal(false);
@@ -126,6 +135,11 @@ export class AdminNews {
 
   protected show(lang: Lang): void {
     this.lang.set(lang);
+    this.html.set(null);
+  }
+
+  protected choose(event: Event): void {
+    this.to.set((event.target as HTMLSelectElement).value);
     this.html.set(null);
   }
 
@@ -195,7 +209,16 @@ export class AdminNews {
 
   send(form: HTMLFormElement, to: string): void {
     if (!form.reportValidity()) return;
-    if (to !== 'me') {
+    let emails: string[] | undefined;
+    if (to === 'guests') {
+      const max = this.status()!.maxGuests;
+      emails = [...new Set(String(new FormData(form).get('emails')).toLowerCase().split(/[\s,;]+/).filter(Boolean))];
+      const wrong = emails.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+      if (!emails.length) return this.say('Écrivez au moins une adresse.', true);
+      if (wrong.length) return this.say(`Adresse à corriger : ${wrong.join(', ')}.`, true);
+      if (emails.length > max) return this.say(`${max} adresses au maximum par envoi : il y en a ${emails.length}.`, true);
+      if (!confirm(`Envoyer ce message à ${emails.length} personne(s) ? Un email envoyé ne peut pas être repris.`)) return;
+    } else if (to !== 'me') {
       const people = this.status()!.subscribers.filter((p) => to === 'all' || p.email === to);
       const missing = LANGS.filter((l) => people.some((p) => p.lang === l.id) && !ready(this.drafts()[l.id]));
       if (missing.length) {
@@ -208,10 +231,10 @@ export class AdminNews {
     }
     this.busy.set(true);
     this.say('Envoi en cours…');
-    this.http.post<{ sent: number; failed: number }>('/api/admin/newsletter', { ...this.body(form), to }).subscribe({
-      next: ({ sent, failed }) => {
+    this.http.post<{ sent: number; failed: number; skipped: string[] }>('/api/admin/newsletter', { ...this.body(form), to, emails }).subscribe({
+      next: ({ sent, failed, skipped }) => {
         this.busy.set(false);
-        this.say(`${sent} message(s) envoyé(s)${failed ? `, ${failed} échec(s)` : ''}.`, !sent);
+        this.say(`${sent} message(s) envoyé(s)${failed ? `, ${failed} échec(s)` : ''}.${skipped.length ? ` Non envoyé à ${skipped.join(', ')} : ces personnes ont refusé nos messages, ou ont un compte sans avoir demandé les nouvelles.` : ''}`, !sent);
       },
       error: (e: HttpErrorResponse) => this.fail(e),
     });
@@ -225,7 +248,7 @@ export class AdminNews {
       if (!ready(this.drafts()[id])) continue;
       versions[id] = { subject: subject.trim(), text: text.trim(), image: image || undefined, buttonLabel: buttonLabel.trim() || undefined };
     }
-    return { versions, lang: this.lang(), buttonUrl: String(new FormData(form).get('buttonUrl') ?? '').trim() || undefined };
+    return { versions, lang: this.lang(), guest: this.to() === 'guests' || undefined, buttonUrl: String(new FormData(form).get('buttonUrl') ?? '').trim() || undefined };
   }
 
   private say(text: string, failed = false): void {

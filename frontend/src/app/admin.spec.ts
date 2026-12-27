@@ -91,6 +91,43 @@ describe('AdminNews', () => {
     ask.mockRestore();
   });
 
+  it('écrit à des personnes sans compte, après vérification des adresses', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const page = TestBed.createComponent(AdminNews);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/admin/newsletter').flush({ subscribers: [], max: 80, maxGuests: 2, configured: true, online: true });
+    page.detectChanges();
+    const element = page.nativeElement as HTMLElement;
+    const fill = (selector: string, value: string, event: string) => {
+      const field = element.querySelector<HTMLInputElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event(event));
+      page.detectChanges();
+    };
+    fill('[name=subject]', 'Rejoignez-nous', 'input');
+    fill('[name=text]', 'Venez essayer le chat.', 'input');
+    fill('[name=to]', 'guests', 'change');
+    const form = element.querySelector('form')!;
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const attempt = (emails: string) => {
+      fill('[name=emails]', emails, 'input');
+      page.componentInstance.send(form, 'guests');
+      page.detectChanges();
+      return element.querySelector('[role=status]')?.textContent;
+    };
+    expect(attempt('')).toContain('au moins une');
+    expect(attempt('ami@b.ma, cousine')).toContain('cousine');
+    expect(attempt('a@b.ma b@b.ma c@b.ma')).toContain('2 adresses');
+    http.expectNone('/api/admin/newsletter');
+    attempt('Ami@b.ma,\nami@b.ma; soeur@b.ma');
+    const request = http.expectOne('/api/admin/newsletter');
+    expect(request.request.body).toMatchObject({ to: 'guests', guest: true, lang: 'fr', emails: ['ami@b.ma', 'soeur@b.ma'] });
+    request.flush({ sent: 1, failed: 0, skipped: ['soeur@b.ma'] });
+    page.detectChanges();
+    expect(element.querySelector('[role=status]')?.textContent).toContain('Non envoyé à soeur@b.ma');
+    ask.mockRestore();
+  });
+
   it('a des modèles complets dans les trois langues', () => {
     for (const letter of LETTERS)
       for (const { id } of LANGS) {
