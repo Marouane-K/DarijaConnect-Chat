@@ -49,8 +49,8 @@ export class Session {
     return this.enter('password', body);
   }
 
-  google(credential: string, lang: Locale) {
-    return this.enter('google', { credential, lang });
+  google(credential: string, nonce: string, lang: Locale) {
+    return this.enter('google', { credential, nonce, lang });
   }
 
   private async enter(path: string, body: object): Promise<{ created: boolean }> {

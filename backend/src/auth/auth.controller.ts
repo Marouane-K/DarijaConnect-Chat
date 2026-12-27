@@ -74,6 +74,11 @@ class GoogleDto extends LangDto {
   @IsString()
   @MaxLength(4096)
   credential!: string;
+
+  // Valeur que le navigateur avait donnée à Google pour cette demande.
+  @IsString()
+  @Length(16, 100)
+  nonce!: string;
 }
 
 // Cookie illisible par JavaScript et non envoyé par les autres sites.
@@ -133,7 +138,7 @@ export class AuthController {
   @HttpCode(200)
   @Limit(STRICT)
   async google(@Body() body: GoogleDto, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
-    return this.open(response, await this.auth.loginWithGoogle(body.credential, body.lang, readCookie(request, DEVICE_COOKIE)));
+    return this.open(response, await this.auth.loginWithGoogle(body.credential, body.nonce, body.lang, readCookie(request, DEVICE_COOKIE)));
   }
 
   @Put('password')

@@ -500,7 +500,12 @@ app-talk-bar {
 
 [dir='rtl'] { --dehors: 100%; .btn app-icon svg path, .send app-icon { transform-origin: center; } .send app-icon { scale: -1 1; } h1, h2 { line-height: 1.4; } }
 
-.google { width: 100%; min-height: 44px; display: grid; justify-items: center; color-scheme: light; }
+.google {
+  width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: #fff; color: #1f1f1f; border: 1px solid #747775; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer;
+  &:hover { background: #f3f6fc; }
+  &:disabled { opacity: .6; cursor: progress; }
+}
 
 /* Laisse la place à la bulle de Bellarj, au-dessus de lui. */
 #voix { scroll-margin-top: 9rem; }

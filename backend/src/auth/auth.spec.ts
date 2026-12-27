@@ -1,4 +1,5 @@
 import { ForbiddenException, UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import { OAuth2Client } from 'google-auth-library';
 import { vi } from 'vitest';
 import type { Database } from '../rag/database.js';
 import { AuthService, isOwner, type User } from './auth.service.js';
@@ -63,6 +64,21 @@ describe('administrateurs ajoutés', () => {
     };
     await expect(allowed({ admin: true, owner: false })).rejects.toThrow(ForbiddenException);
     await expect(allowed({ admin: true, owner: true })).resolves.toBe(true);
+  });
+});
+
+describe('connexion Google', () => {
+  it('refuse un jeton obtenu pour une autre demande', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'client-1';
+    const payload = { email: 'sara@exemple.ma', email_verified: true, nonce: 'demande-de-cet-onglet' };
+    const verify = vi.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockImplementation(async () => ({ getPayload: () => payload }) as never);
+    const query = vi.fn(async () => [{ id: 'u', created: false, lang: 'fr' }]);
+    const service = new AuthService({ query } as unknown as Database, { notify: vi.fn() } as unknown as MailService);
+    await expect(service.loginWithGoogle('jeton', 'une-autre-demande', 'fr')).rejects.toThrow(UnauthorizedException);
+    expect(query).not.toHaveBeenCalled();
+    await expect(service.loginWithGoogle('jeton', 'demande-de-cet-onglet', 'fr')).resolves.toMatchObject({ created: false });
+    verify.mockRestore();
+    delete process.env.GOOGLE_CLIENT_ID;
   });
 });
 

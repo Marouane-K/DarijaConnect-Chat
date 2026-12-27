@@ -172,14 +172,14 @@ export class AuthService {
     if (!used.length) throw new UnauthorizedException('Code déjà utilisé.');
   }
 
-  async loginWithGoogle(credential: string, lang: MailLang, device?: string): Promise<Login> {
+  async loginWithGoogle(credential: string, nonce: string, lang: MailLang, device?: string): Promise<Login> {
     const audience = process.env.GOOGLE_CLIENT_ID;
     if (!audience) throw new BadRequestException('La connexion Google n’est pas configurée.');
     const payload = await this.google
       .verifyIdToken({ idToken: credential, audience })
       .then((ticket) => ticket.getPayload())
       .catch(() => undefined);
-    if (!payload?.email || !payload.email_verified) throw new UnauthorizedException('Connexion Google refusée.');
+    if (!payload?.email || !payload.email_verified || payload.nonce !== nonce) throw new UnauthorizedException('Connexion Google refusée.');
     // Seul l'email est gardé : ni nom, ni photo.
     return this.openSession(normalizeEmail(payload.email), lang, device);
   }

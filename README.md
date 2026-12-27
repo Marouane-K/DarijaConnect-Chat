@@ -76,7 +76,8 @@ Dans `backend/.env` :
   rend les anciennes discussions illisibles.
 - `SMTP_USER` et `SMTP_PASS` envoient les emails (Gmail : mot de passe d'application).
   Sans eux, en développement, le code de vérification s'affiche dans le terminal du backend.
-- `GOOGLE_CLIENT_ID` active le bouton Google. Origines à autoriser : http://localhost:4200 et https://darijaconnect-chat.vercel.app.
+- `GOOGLE_CLIENT_ID` active le bouton Google. **URI de redirection autorisés** à déclarer dans Google Cloud :
+  http://localhost:4200/connexion et https://darijaconnect-chat.vercel.app/connexion.
 
 Inscription sur `/inscription` : langue, email et mot de passe, puis un code reçu par email active le compte. Ensuite,
 on se connecte avec le mot de passe ou avec Google, sans code. Le code ne revient que pour un mot de passe oublié ou un
@@ -104,7 +105,7 @@ Un seul projet Vercel héberge l'interface et le serveur (`vercel.json`) : `/api
 
 1. Dans Vercel : **Add New → Project**, puis importez le dépôt. Gardez la racine du dépôt comme dossier.
 2. Copiez les variables de `backend/.env`, sauf `PORT`. `FRONTEND_URL` est facultatif sans nom de domaine à vous.
-3. Déployez, puis ajoutez l'adresse du site dans les origines autorisées du client Google.
+3. Déployez, puis ajoutez `https://<site>/connexion` dans les URI de redirection autorisés du client Google.
 
 La collecte des pages en JavaScript a besoin d'un navigateur : lancez-la depuis un PC, avec le même `DATABASE_URL`.
 
