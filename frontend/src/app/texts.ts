@@ -177,6 +177,8 @@ export const TEXTS = {
 
   // Développeurs
   devTitle: ['Les développeurs', 'المطورين', 'The developers'],
+  teamTitle: ['L’équipe du projet', 'فريق المشروع', 'The project team'],
+  supervisor: ['Encadrante', 'الأستاذة المؤطرة', 'Supervisor'],
   devText: ['DarijaConnect est un projet de fin d’année réalisé à l’EMSI.', 'DarijaConnect مشروع نهاية السنة تدار فEMSI.', 'DarijaConnect is an end-of-year project made at EMSI.'],
   devRole: ['Conception et développement', 'التصميم والتطوير', 'Design and development'],
   devQuestion: ['Une question sur le service lui-même ?', 'عندك سؤال على الخدمة براسها؟', 'A question about the service itself?'],

@@ -241,13 +241,13 @@ app-topbar { display: block; position: sticky; top: -20px; z-index: 16; backgrou
   p { overflow-wrap: anywhere; }
 }
 .footer-inside { display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr 1fr; gap: 2rem; max-width: 72rem; margin: 0 auto; padding: 2.5rem 1.25rem 1.5rem; }
-.devs { > div { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; } strong { flex-basis: 100%; font-weight: 700; color: var(--blanc); } a { white-space: nowrap; } }
+.devs { h2:not(:first-child) { margin-top: 0.6rem; } > div { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; } strong { flex-basis: 100%; font-weight: 700; color: var(--blanc); } a { white-space: nowrap; } }
 .motto { margin-top: 0.8rem; font: 400 1.25rem/1.6 var(--titre); text-align: start; width: fit-content; }
 .legal { max-width: 72rem; margin: 0 auto; padding: 1rem 1.25rem 1.5rem; font-size: 0.85rem; }
 
 /* Developpeurs */
 .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; padding: 1.5rem 0; }
-.person { display: grid; justify-items: center; gap: 0.6rem; text-align: center; .links { justify-content: center; } }
+.person { display: grid; align-content: start; justify-items: center; gap: 0.6rem; text-align: center; .links { justify-content: center; } }
 .portrait {
   display: grid; place-items: center; width: 12rem; aspect-ratio: 400 / 520; background: var(--zellige) center / 64px; mask: url('/arche.svg') center / 100% 100% no-repeat;
   span { display: grid; place-items: center; width: 82%; height: 91%; align-self: end; background: var(--nuit); color: #f2c46d; mask: url('/arche.svg') center / 100% 100% no-repeat; font: 400 3.4rem var(--titre); }

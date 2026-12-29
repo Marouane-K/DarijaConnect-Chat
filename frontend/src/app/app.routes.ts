@@ -16,7 +16,7 @@ export const routes: Routes = [
   { path: 'connexion', title: 'myAccount' satisfies Key, loadComponent: () => import('./account').then((m) => m.Account) },
   { path: 'inscription', title: 'signUp' satisfies Key, data: { sign: 'signup' }, loadComponent: () => import('./account').then((m) => m.Account) },
   { path: 'confidentialite', title: 'privacy' satisfies Key, loadComponent: () => import('./privacy').then((m) => m.Privacy) },
-  { path: 'developpeurs', title: 'devTitle' satisfies Key, loadComponent: () => import('./developers').then((m) => m.Developers) },
+  { path: 'developpeurs', title: 'teamTitle' satisfies Key, loadComponent: () => import('./developers').then((m) => m.Developers) },
   { path: 'desabonnement', title: 'unsubTitle' satisfies Key, loadComponent: () => import('./unsubscribe').then((m) => m.Unsubscribe) },
   {
     path: 'admin',

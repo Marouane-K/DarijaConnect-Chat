@@ -149,6 +149,8 @@ export const ARABE: Record<Key, string> = {
 
   // Développeurs
   devTitle: 'المطوران',
+  teamTitle: 'فريق المشروع',
+  supervisor: 'الأستاذة المشرفة',
   devText: 'DarijaConnect مشروع نهاية السنة أُنجز في EMSI.',
   devRole: 'التصميم والتطوير',
   devQuestion: 'هل لديك سؤال عن الخدمة نفسها؟',

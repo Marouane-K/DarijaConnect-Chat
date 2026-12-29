@@ -13,3 +13,11 @@ export const PEOPLE = [
     github: 'https://github.com/HamzaElbahjaoui',
   },
 ];
+
+// L’encadrante du projet, citée aux mêmes endroits.
+export const SUPERVISOR = {
+  name: 'Ghizlane Bourahouat, PhD',
+  initials: 'GB',
+  title: 'Data Science Engineer | PhD in Data Science',
+  linkedin: 'https://www.linkedin.com/in/bourahouat-ghizlane/',
+};

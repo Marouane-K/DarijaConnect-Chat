@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Account } from './account';
 import { Chat } from './chat';
+import { Developers } from './developers';
 import { I18n } from './i18n';
 
 async function setup<T>(component: new () => T, user: object | null = null) {
@@ -137,5 +138,17 @@ describe('Compte', () => {
     const google = await setup(Account, { email: 'g@b.ma', admin: false, hasPassword: false, lang: 'fr' });
     expect(google.el.querySelector('input[name=current]')).toBeNull();
     expect(google.el.textContent).toContain('Créer un mot de passe');
+  });
+});
+
+describe('Équipe', () => {
+  it('cite les deux développeurs et l’encadrante, sur la page et dans le pied de page', async () => {
+    const { el } = await setup(Developers);
+
+    for (const place of ['.people', '.devs']) {
+      const text = el.querySelector(place)?.textContent;
+      for (const name of ['Marouane Krir', 'Hamza El Bahjaoui', 'Ghizlane Bourahouat, PhD', 'Encadrante']) expect(text).toContain(name);
+      expect(el.querySelector(`${place} a[href="https://www.linkedin.com/in/bourahouat-ghizlane/"]`)).not.toBeNull();
+    }
   });
 });

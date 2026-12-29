@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { I18n, LOCALES } from './i18n';
-import { PEOPLE } from './people';
+import { PEOPLE, SUPERVISOR } from './people';
 import { Session } from './session';
 import { Theme } from './theme';
 
@@ -165,6 +165,12 @@ export const CONTACT_EMAIL = 'darija.connect.chat@gmail.com';
               <a [href]="person.github" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'GitHub, ' + person.name"><app-icon name="github" /> GitHub</a>
             </div>
           }
+          <h2>{{ t('supervisor') }}</h2>
+          <div>
+            <strong>{{ supervisor.name }}</strong>
+            <span lang="en">{{ supervisor.title }}</span>
+            <a [href]="supervisor.linkedin" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'LinkedIn, ' + supervisor.name"><app-icon name="linkedin" /> LinkedIn</a>
+          </div>
         </section>
       </div>
       <p class="legal">{{ t('legal') }}</p>
@@ -175,4 +181,5 @@ export class Footer {
   protected readonly t = inject(I18n).t;
   protected readonly email = CONTACT_EMAIL;
   protected readonly people = PEOPLE;
+  protected readonly supervisor = SUPERVISOR;
 }
