@@ -23,7 +23,8 @@ function parseCsv(text) {
   return data.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
-const questions = parseCsv(readFileSync('../data/test-questions.csv', 'utf8'));
+// Les 18 premières seulement : la comparaison reste identique à celle de docs/, et le quota gratuit suffit.
+const questions = parseCsv(readFileSync('../data/test-questions.csv', 'utf8')).slice(0, 18);
 const gemini = new GeminiService();
 const results = {};
 

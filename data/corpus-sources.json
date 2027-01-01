@@ -192,6 +192,66 @@
       "organism": "DGSN",
       "topic": "cin",
       "title": "البطاقة الوطنية: معلومات هامة وحالات خاصة"
+    },
+    {
+      "url": "https://www.justice.gov.ma/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D8%B9%D8%AF%D9%84%D9%8A/",
+      "organism": "Ministère de la Justice",
+      "topic": "justice",
+      "title": "السجل العدلي (Casier judiciaire) : كيفية الحصول عليه والرسوم"
+    },
+    {
+      "url": "https://www.justice.gov.ma/%D8%A7%D9%84%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A/",
+      "organism": "Ministère de la Justice",
+      "topic": "justice",
+      "title": "بوابة محاكم: طلب وثائق السجل التجاري والملفات القضائية"
+    },
+    {
+      "url": "https://www.justice.gov.ma/%D8%AE%D8%AF%D9%85%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%A7%D9%84%D8%B4%D9%83%D8%A7%D9%8A%D8%A7%D8%AA/",
+      "organism": "Ministère de la Justice",
+      "topic": "reclamation",
+      "title": "وزارة العدل: خدمة تقديم الشكايات وتتبعها (Réclamations)"
+    },
+    {
+      "url": "https://www.ompic.ma/fr/rcc/faq-rcc",
+      "organism": "OMPIC",
+      "topic": "entreprise",
+      "title": "Certificat négatif et registre de commerce : questions fréquentes"
+    },
+    {
+      "url": "https://www.ompic.ma/fr/marques/faq-marques",
+      "organism": "OMPIC",
+      "topic": "entreprise",
+      "title": "Marques : questions fréquentes"
+    },
+    {
+      "url": "https://www.ompic.ma/fr/marques/tarifs",
+      "organism": "OMPIC",
+      "topic": "entreprise",
+      "title": "Marques : tarifs"
+    },
+    {
+      "url": "https://www.emploi-public.ma/ar/%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D8%A7%D8%A6%D8%B9%D8%A9",
+      "organism": "Emploi public",
+      "topic": "emploi",
+      "title": "بوابة التشغيل العمومي: أسئلة متداولة حول الترشيح والحساب"
+    },
+    {
+      "url": "https://www.emploi-public.ma/ar/decouvrir-la-fonction-publique/%D9%85%D8%AD%D8%AA%D9%88%D9%89/",
+      "organism": "Emploi public",
+      "topic": "emploi",
+      "title": "الوظيفة العمومية: حقوق الموظف وواجباته، أسئلة متداولة"
+    },
+    {
+      "url": "https://www.ancfcc.gov.ma/CertificatPropriete",
+      "organism": "ANCFCC",
+      "topic": "foncier",
+      "title": "Certificat de propriété en ligne (E-Certificat)"
+    },
+    {
+      "url": "https://www.ancfcc.gov.ma/ConsultationPubliciteFonciere",
+      "organism": "ANCFCC",
+      "topic": "foncier",
+      "title": "Publicité foncière : consulter les réquisitions et avis"
     }
   ]
 }
