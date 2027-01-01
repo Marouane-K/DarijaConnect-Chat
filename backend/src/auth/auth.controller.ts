@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Post, Put, Req, Res, UseGuards
 import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
 import type { CookieOptions, Request, Response } from 'express';
 import { Limit } from '../limit.js';
+import { clientAddress } from '../platform.js';
 import { AuthService, type Login, SESSION_DAYS } from './auth.service.js';
 import { MAIL_LANGS, type MailLang } from './mail-texts.js';
 import { COOKIE, DEVICE_COOKIE, readCookie, sessionToken, UserGuard, type UserRequest } from './session.js';
@@ -114,9 +115,9 @@ export class AuthController {
   @Post('code')
   @HttpCode(204)
   @Limit(STRICT)
-  async code(@Body() body: AskCodeDto) {
+  async code(@Body() body: AskCodeDto, @Req() request: Request) {
     if (body.password) this.auth.refuseWeak(body.password, body.email);
-    await this.auth.requestCode(body.email, body.purpose, body.lang);
+    await this.auth.requestCode(body.email, body.purpose, body.lang, clientAddress(request));
   }
 
   // Inscription terminée ou mot de passe remplacé, puis connexion.
@@ -175,8 +176,8 @@ export class AuthController {
   @HttpCode(204)
   @UseGuards(UserGuard)
   @Limit(STRICT)
-  async newEmail(@Body() body: EmailDto, @Req() { user }: UserRequest) {
-    await this.auth.requestCode(body.email, 'change', user.lang);
+  async newEmail(@Body() body: EmailDto, @Req() request: UserRequest) {
+    await this.auth.requestCode(body.email, 'change', request.user.lang, clientAddress(request));
   }
 
   @Post('email/verify')

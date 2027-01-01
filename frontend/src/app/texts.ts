@@ -263,6 +263,7 @@ export const TEXTS = {
   taken: ['Cette adresse a déjà un compte.', 'هاد الإيميل عندو حساب من قبل.', 'This address already has an account.'],
   badCode: ['Code incorrect ou expiré.', 'الكود غالط ولا فات الوقت ديالو.', 'Wrong or expired code.'],
   codeWait: ['Un code vient d’être envoyé. Attendez une minute.', 'يالاه صيفطنا كود. تسنى دقيقة.', 'A code was just sent. Wait a minute.'],
+  codeQuota: ['Trop de codes demandés. Réessayez plus tard.', 'طلبتي بزاف د الأكواد. عاود من بعد.', 'Too many codes requested. Try again later.'],
   mailFailed: ['L’email n’a pas pu être envoyé. Réessayez plus tard.', 'الإيميل ما مشاش. عاود من بعد.', 'The email could not be sent. Try again later.'],
   googleRefused: ['Connexion Google refusée.', 'الدخول بGoogle ترفض.', 'Google sign-in refused.'],
 
@@ -307,5 +308,5 @@ export type Line = 'sayHello' | 'sayServices' | 'sayVoice' | 'sayContact' | 'say
 
 // Messages du serveur, écrits en français, que l'on sait traduire.
 export const FROM_SERVER: Record<string, Key> = Object.fromEntries(
-  (['blocked', 'badLogin', 'weak', 'locked', 'taken', 'badCode', 'codeWait', 'mailFailed', 'googleRefused'] as Key[]).map((key) => [TEXTS[key][0], key]),
+  (['blocked', 'badLogin', 'weak', 'locked', 'taken', 'badCode', 'codeWait', 'codeQuota', 'mailFailed', 'googleRefused'] as Key[]).map((key) => [TEXTS[key][0], key]),
 );

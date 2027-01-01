@@ -24,6 +24,7 @@ const FR: Part[] = [
       'Les discussions sont chiffrées avant d’entrer dans la base et l’application ne les montre qu’à votre compte. La clé est sur notre serveur : ce n’est donc pas un chiffrement de bout en bout.',
     ],
   },
+  { title: 'Contre les abus', text: ['Quand vous demandez un code ou nous écrivez, nous comptons les envois par connexion et par adresse email. Ces compteurs gardent des empreintes, jamais les adresses. Ils ne servent plus après un jour, puis sont effacés.'] },
   { title: 'Dans ce navigateur', text: ['La langue, le mode clair ou sombre et les réglages de la mascotte restent dans votre navigateur. Ils ne nous sont pas envoyés.'] },
   {
     title: 'Ce qui sort de l’application',
@@ -52,6 +53,7 @@ const AR: Part[] = [
       'المحادثات كيتشفرو قبل ما يتسجلو، والتطبيق كيوريهم غير للحساب ديالك. المفتاح كاين فالسيرفور ديالنا، يعني ماشي تشفير من الطرف للطرف.',
     ],
   },
+  { title: 'ضد الاستعمال الخايب', text: ['ملي كتطلب كود ولا كتكتب لينا، كنحسبو شحال من مرة تصيفط من نفس الكونيكسيون ولنفس الإيميل. كنحتافظو غير ببصمات، ماشي بالعناوين. من بعد نهار ما كيبقاوش خدامين، وكيتمسحو.'] },
   { title: 'فهاد المتصفح', text: ['اللغة، الوضع النهاري ولا الليلي، والاختيارات ديال بلارج كيبقاو فالمتصفح ديالك. ما كيتصيفطوش لينا.'] },
   {
     title: 'شنو كيخرج من التطبيق',
@@ -80,6 +82,7 @@ const EN: Part[] = [
       'Chats are encrypted before they enter the database, and the app shows them only to your account. The key is on our server, so this is not end-to-end encryption.',
     ],
   },
+  { title: 'Against abuse', text: ['When you ask for a code or write to us, we count messages per connection and per email address. These counters keep fingerprints, never the addresses. They stop being used after one day, then are deleted.'] },
   { title: 'In this browser', text: ['Your language, light or dark mode and mascot settings stay in your browser. They are not sent to us.'] },
   {
     title: 'What leaves the app',
@@ -108,6 +111,7 @@ const MSA: Part[] = [
       'تُشفَّر المحادثات قبل دخولها قاعدة البيانات، ولا يعرضها التطبيق إلا لحسابك. المفتاح موجود على خادمنا، فهو إذن ليس تشفيرًا من طرف إلى طرف.',
     ],
   },
+  { title: 'ضد إساءة الاستعمال', text: ['عندما تطلب رمزًا أو تراسلنا، نحسب عدد الرسائل لكل اتصال ولكل بريد إلكتروني. لا تحتفظ هذه العدادات إلا ببصمات، لا بالعناوين. يتوقف استعمالها بعد يوم ثم تُمسح.'] },
   { title: 'في هذا المتصفح', text: ['تبقى اللغة والوضع النهاري أو الليلي وإعدادات بلارج في متصفحك، ولا تُرسل إلينا.'] },
   {
     title: 'ما يخرج من التطبيق',

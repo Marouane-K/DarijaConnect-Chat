@@ -4,6 +4,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { Database } from '../rag/database.js';
 import { background } from '../platform.js';
 import { encrypt, fingerprint } from './crypto.js';
+import { codeRules, takeQuota } from './mail-quota.js';
 import { MailService } from './mail.service.js';
 import type { MailLang } from './mail-texts.js';
 import { checkPassword, hashPassword, isWeak } from './password.js';
@@ -59,8 +60,15 @@ export class AuthService {
 
   // Le code prouve que l'adresse appartient à la personne : à l'inscription, pour un mot de passe
   // oublié et pour un changement d'adresse. Il ne sert plus à chaque connexion.
-  async requestCode(address: string, purpose: 'signup' | 'reset' | 'change', lang: MailLang): Promise<void> {
+  async requestCode(address: string, purpose: 'signup' | 'reset' | 'change', lang: MailLang, visitor: string): Promise<void> {
     const email = normalizeEmail(address);
+    const tooSoon = () => new HttpException('Un code vient d’être envoyé. Attendez une minute.', 429);
+    // Vérifié avant les compteurs : cliquer deux fois n'use pas le nombre de codes permis.
+    const recent = await this.db.query("SELECT 1 FROM login_codes WHERE email = $1 AND sent_at >= now() - interval '60 seconds'", [email]);
+    if (recent.length) throw tooSoon();
+    if (!(await takeQuota(this.db, codeRules(email, visitor)))) {
+      throw new HttpException('Trop de codes demandés. Réessayez plus tard.', 429);
+    }
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const saved = await this.db.query(
       `INSERT INTO login_codes (email, code_hash, expires_at, sent_at, attempts)
@@ -71,7 +79,7 @@ export class AuthService {
        RETURNING email`,
       [email, fingerprint(`${email}:${code}`)],
     );
-    if (!saved.length) throw new HttpException('Un code vient d’être envoyé. Attendez une minute.', 429);
+    if (!saved.length) throw tooSoon();
 
     const forget = () => this.db.query('DELETE FROM login_codes WHERE email = $1', [email]);
     try {

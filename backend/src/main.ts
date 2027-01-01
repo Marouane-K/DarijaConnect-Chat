@@ -13,6 +13,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Les enregistrements audio et les PDF dépassent la limite par défaut (100 ko).
   app.useBodyParser('json', { limit: '12mb' });
+  app.disable('x-powered-by');
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
   app.enableCors({ origin: siteUrl() });

@@ -57,6 +57,12 @@ CREATE TABLE IF NOT EXISTS login_codes (
   sent_at timestamptz NOT NULL,
   attempts integer NOT NULL
 );
+-- Emails demandés par visiteur, par adresse et pour tout le site : des empreintes, effacées après un jour.
+CREATE TABLE IF NOT EXISTS mail_quotas (
+  key_hash text PRIMARY KEY,
+  count integer NOT NULL,
+  since timestamptz NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash text PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,

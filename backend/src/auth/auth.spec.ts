@@ -98,12 +98,15 @@ describe('mot de passe', () => {
 });
 
 describe('inscription et connexion', () => {
-  const make = async ({ password, created = false, attempts = 1, known = true }: { password?: string; created?: boolean; attempts?: number; known?: boolean }) => {
+  const make = async ({ password, created = false, attempts = 1, known = true, recent = false, allowed = Infinity }: { password?: string; created?: boolean; attempts?: number; known?: boolean; recent?: boolean; allowed?: number }) => {
+    let quotas = 0;
     const password_hash = password ? await hashPassword(password) : null;
     const query = vi.fn(async (sql: string, _params?: unknown[]) => {
       if (sql.startsWith('UPDATE login_codes')) return [{ code_hash: fingerprint('a@b.ma:123456') }];
       if (sql.startsWith('INSERT INTO login_attempts')) return [{ attempts }];
       if (sql.startsWith('SELECT password_hash')) return password_hash ? [{ password_hash }] : [];
+      if (sql.startsWith('SELECT 1 FROM login_codes')) return recent ? [{}] : [];
+      if (sql.startsWith('INSERT INTO mail_quotas')) return ++quotas > allowed ? [] : [{ count: 1 }];
       if (sql.startsWith('SELECT lang')) return known ? [{ lang: 'en' }] : [];
       if (sql.startsWith('INSERT INTO users')) return [{ id: 'u1', created, lang: 'ar' }];
       return [{}];
@@ -163,16 +166,39 @@ describe('inscription et connexion', () => {
 
   it('ne révèle pas si une adresse a un compte', async () => {
     const absent = await make({ known: false });
-    await expect(absent.auth.requestCode('a@b.ma', 'reset', 'fr')).resolves.toBeUndefined();
+    await expect(absent.auth.requestCode('a@b.ma', 'reset', 'fr', '203.0.113.7')).resolves.toBeUndefined();
     expect(absent.sendCode).not.toHaveBeenCalled();
     const known = await make({ known: true });
-    await expect(known.auth.requestCode('a@b.ma', 'reset', 'fr')).resolves.toBeUndefined();
+    await expect(known.auth.requestCode('a@b.ma', 'reset', 'fr', '203.0.113.7')).resolves.toBeUndefined();
     expect(known.sendCode).toHaveBeenCalledWith('a@b.ma', expect.any(String), 'reset', 'en');
     // S'inscrire deux fois : l'email l'explique, la page ne dit rien.
-    await known.auth.requestCode('a@b.ma', 'signup', 'fr');
+    await known.auth.requestCode('a@b.ma', 'signup', 'fr', '203.0.113.7');
     expect(known.sendCode).toHaveBeenLastCalledWith('a@b.ma', expect.any(String), 'reset', 'en');
-    await absent.auth.requestCode('a@b.ma', 'signup', 'ar');
+    await absent.auth.requestCode('a@b.ma', 'signup', 'ar', '203.0.113.7');
     expect(absent.sendCode).toHaveBeenLastCalledWith('a@b.ma', expect.any(String), 'activate', 'ar');
+  });
+
+  it('limite les codes par visiteur, par adresse et pour tout le site', async () => {
+    const fine = await make({});
+    await fine.auth.requestCode('a@b.ma', 'signup', 'fr', '203.0.113.7');
+    expect(ran(fine.query, 'INSERT INTO mail_quotas').map(([, params]) => (params as unknown[]).slice(1))).toEqual([[30, 1], [5, 1], [10, 24], [250, 24]]);
+    // Ni l'adresse email, ni l'adresse réseau ne sont gardées en clair dans les compteurs.
+    expect(JSON.stringify(ran(fine.query, 'INSERT INTO mail_quotas'))).not.toMatch(/a@b\.ma|203\.0/);
+    // Refusé par n'importe quel compteur : aucun email, et le code déjà reçu reste valable.
+    for (const allowed of [0, 1, 2, 3]) {
+      const { auth, query, sendCode } = await make({ allowed });
+      await expect(auth.requestCode('a@b.ma', 'signup', 'fr', '203.0.113.7')).rejects.toThrow('Trop de codes demandés');
+      expect(ran(query, 'INSERT INTO mail_quotas')).toHaveLength(allowed + 1);
+      expect(ran(query, 'INSERT INTO login_codes')).toEqual([]);
+      expect(sendCode).not.toHaveBeenCalled();
+    }
+  });
+
+  it('ne compte pas un deuxième clic dans la même minute', async () => {
+    const { auth, query, sendCode } = await make({ recent: true });
+    await expect(auth.requestCode('a@b.ma', 'signup', 'fr', '203.0.113.7')).rejects.toThrow('Attendez une minute');
+    expect(ran(query, 'INSERT INTO mail_quotas')).toEqual([]);
+    expect(sendCode).not.toHaveBeenCalled();
   });
 });
 

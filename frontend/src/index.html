@@ -14,14 +14,7 @@
   <meta property="og:url" content="https://darijaconnect-chat.vercel.app/">
   <meta property="og:image" content="https://darijaconnect-chat.vercel.app/partage.png">
   <meta name="theme-color" content="#0d5c46">
-  <script>
-    // Thème et sens de lecture appliqués avant l'affichage, pour éviter un éclair.
-    try {
-      var root = document.documentElement, theme = localStorage.getItem('dc_theme');
-      root.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      if (/^(fr|en)$/.test(localStorage.getItem('dc_langue'))) root.dir = 'ltr';
-    } catch (e) {}
-  </script>
+  <script src="theme.js"></script>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
 </head>
 <body>

@@ -26,7 +26,7 @@ export class Task {
       const { status, error: body } = error as HttpErrorResponse;
       // Un texte seul vient de nos règles ; une liste vient du contrôle des champs.
       const fallback = status === 429 ? 'tooManyTries' : status === 400 ? 'checkInfo' : 'serverDown';
-      this.message.set(this.i18n.fromServer(status === 429 && !/minute/.test(body?.message) ? undefined : body?.message, fallback));
+      this.message.set(this.i18n.fromServer(body?.message === 'Trop de demandes.' ? undefined : body?.message, fallback));
     } finally {
       this.busy.set(false);
     }

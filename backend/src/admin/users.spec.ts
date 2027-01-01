@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import type { Request } from 'express';
 import { vi } from 'vitest';
 import type { AuthService } from '../auth/auth.service.js';
 import { encrypt } from '../auth/crypto.js';
@@ -84,11 +85,18 @@ describe('contact', () => {
 
   it('écrit au propriétaire avec l’adresse de réponse, et ignore un robot', async () => {
     const send = vi.fn();
-    const contact = new ContactController({ configured: true, send } as unknown as MailService);
-    await contact.send({ ...message, website: 'http://spam' });
+    let allowed = true;
+    const db = { query: async () => (allowed ? [{}] : []) } as unknown as Database;
+    const contact = new ContactController({ configured: true, send } as unknown as MailService, db);
+    const request = { headers: {}, ip: '203.0.113.7' } as unknown as Request;
+    await contact.send({ ...message, website: 'http://spam' }, request);
     expect(send).not.toHaveBeenCalled();
-    await contact.send(message);
+    await contact.send(message, request);
     expect(send).toHaveBeenCalledWith('chef@exemple.ma', expect.objectContaining({ replyTo: 'sara@exemple.ma' }));
+    // Trop de messages depuis cette connexion : rien ne part.
+    allowed = false;
+    await expect(contact.send(message, request)).rejects.toThrow('Réessayez plus tard');
+    expect(send).toHaveBeenCalledOnce();
   });
 });
 
